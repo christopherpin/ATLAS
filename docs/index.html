@@ -130,6 +130,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .prounds div{background:#13283a;border-radius:10px;padding:10px 14px;min-width:150px;font-size:14px}
 .prounds b{display:block;font:600 20px/1.1 "Barlow Condensed",sans-serif}
 .mchip{background:var(--gold);border-color:var(--gold);color:#10202b}
+/* phone typing: while the keyboard is open, the map fills the visible area above a compact answer bar (positions set from visualViewport in JS) */
+body.kb{overflow:hidden}
+body.kb #fig{position:fixed;left:0;right:0;z-index:29;height:auto}
+body.kb .bar{position:fixed;left:0;right:0;z-index:30;margin:0;padding:6px 10px;gap:8px;flex-wrap:nowrap;border-bottom:0}
+body.kb .bar .seg,body.kb .stat small,body.kb #mend{display:none}
+body.kb .stat{font-size:20px;flex:none}
+body.kb .play{flex:1 1 auto}
+body.kb .btn{padding:0 12px}
+body.kb .zoom button{width:38px;height:38px}
 @media(prefers-reduced-motion:reduce){.q.t,.flag.t img{animation:none}.q{transition:none}}
 @media(max-width:600px){.stat{font-size:24px}.play{flex-basis:100%}.fig{height:62vh}.grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding-right:64px}}
 </style>
@@ -417,6 +426,7 @@ function ui(){
   fillNames('#found',items.map((it,i)=>st[i]===1||st[i]===3?label(it):null).filter(Boolean));
   const ml=items.map((it,i)=>st[i]===2?label(it):null).filter(Boolean);
   $('#mbox').hidden=!ml.length;fillNames('#missed',ml);
+  if(kbOn&&!running)ans.blur();kbCheck();
 }
 function fillNames(sel,list){const el=$(sel);el.innerHTML='';for(const t of list){const s=document.createElement('span');s.textContent=t;el.append(s)}}
 const limitFor=()=>Math.max(q.min||180,Math.ceil(items.length*q.sec/30)*30);
@@ -481,8 +491,28 @@ fig.addEventListener('mouseleave',()=>{tip.style.display='none'});
 ans.addEventListener('input',()=>{
   if(!running||mode!=='type')return;const hit=(aliasMap.get(norm(ans.value))||[]).find(i=>!st[i]);
   if(hit===undefined)return;setSt(hit,1);ans.value='';ans.classList.add('ok');setTimeout(()=>ans.classList.remove('ok'),300);
-  ui();if(st.every(s=>s))finish();
+  kbShow(hit);ui();if(st.every(s=>s))finish();
 });
+// Phone typing mode: on touch screens, while the answer box has focus, pin a compact bar just above the
+// on-screen keyboard and fit the map into the space left above it; a guessed place that is off-screen or tiny gets flown to.
+var touchUI=matchMedia('(hover:none) and (pointer:coarse)'),vv=window.visualViewport,bar=$('.bar'),kbOn=false,kbScroll=0;
+function kbLayout(){if(!kbOn)return;const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0,bh=bar.offsetHeight;
+  fig.style.top=t+'px';fig.style.height=Math.max(80,h-bh)+'px';bar.style.top=(t+h-bh)+'px'}
+function kbSet(on){if(on===kbOn)return;kbOn=on;document.body.classList.toggle('kb',on);
+  if(on){kbScroll=scrollY;kbLayout()}else{fig.style.top=fig.style.height=bar.style.top='';scrollTo(0,kbScroll)}}
+function kbCheck(){if(touchUI)kbSet(touchUI.matches&&running&&mode==='type'&&document.activeElement===ans&&!$('#app').hidden)}
+function kbShow(i){if(!kbOn||!zoom||q.kind==='flags')return;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const e of els[i]||[]){if(e.classList.contains('hit'))continue;try{const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}catch(_){}}
+  if(!(x1>=x0))return;flash(i,'t',1400);
+  const t=d3.zoomTransform(svg.node()),size=Math.max(x1-x0,y1-y0);
+  if(t.applyX(x0)>=0&&t.applyY(y0)>=0&&t.applyX(x1)<=W&&t.applyY(y1)<=H&&size*t.k>=16)return;
+  const k=Math.max(1,Math.min(8,Math.min(W,H)*.35/Math.max(size,1)));
+  svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))}
+ans.addEventListener('focus',kbCheck);
+ans.addEventListener('blur',()=>setTimeout(kbCheck,120));
+if(vv){vv.addEventListener('resize',kbLayout);vv.addEventListener('scroll',kbLayout)}
+for(const el of [bar,fig])el.addEventListener('mousedown',e=>{if(kbOn&&e.target.closest('button'))e.preventDefault()});
+fig.addEventListener('touchstart',e=>{if(kbOn&&!e.target.closest('button'))e.preventDefault()},{capture:true,passive:false});
 $('#go').addEventListener('click',()=>running?finish():start());
 $('#skip').addEventListener('click',()=>{if(cur<0)return;setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>running&&next(),1100)});
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{
