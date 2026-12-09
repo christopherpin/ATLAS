@@ -30,7 +30,7 @@ You score up to 1,000 points per place, based on how far off you were.
 Open `docs/index.html` in Chrome. You don't need a server or an internet connection, because the maps, flags and libraries are bundled in `docs/`.
 
 ## Host on GitHub Pages
-Push this folder to a GitHub repo, then go to Settings → Pages → Deploy from branch → `main` / `/docs`.
+Live at https://christopherpin.github.io/ATLAS/. Pages serves `main` from the repo root, and the root `index.html` redirects to the app in `docs/`. (Setting Pages to `main` / `/docs` also works and skips the redirect.)
 
 ## Rebuild the data
 The raw downloads live in `sources/`, which git ignores (about 200 MB, and one file is over GitHub's 100 MB limit). On a fresh clone, fetch them first with Python's standard library alone:
