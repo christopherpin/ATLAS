@@ -1,0 +1,46 @@
+# Atlas
+
+Geography map quizzes in one page, plus a hidden daily game.
+
+| Group | Quizzes |
+|---|---|
+| Countries | World, Americas, Europe, Asia, Africa, Oceania, Neighbours, Flags |
+| Subdivisions | US states, Canada, Mexico, Brazil, India, Russia, China, Japan, Germany, Australia |
+| Capitals & cities | World capitals, capitals by continent, Capital → country, US state capitals, Biggest cities |
+| Physical | Rivers, Mountain ranges, Seas & oceans, Lakes, Deserts, Biomes |
+
+Modes:
+- **Type names**: a timed quiz where you type names and they fill in on the map.
+- **Find on map**: the quiz names a place and you click it. Wrong clicks tell you what you clicked, and after 3 misses the answer is shown.
+- **Study**: every name shows when you hover or click. In Biomes, Study mode colours the whole biome map.
+
+**Neighbours** picks a random country and asks you to name every country that borders it. Press "Next country" for a new one.
+
+**My stats** (bar-chart button, top right) records every quiz you finish. It shows your plays, best, last and average score for each quiz, your day streak, total time, the places you miss most, and your recent plays. History is saved in the browser. Use **Export history** / **Import history** to back it up or move it, for example from the local file to the GitHub-hosted copy, which counts as a different site.
+
+**Marathon** (gold button next to the section names) plays every quiz in a section back to back. Each quiz starts automatically. "Finish + next quiz" ends the current one and moves on, and at the end you get the section total, which is saved to My stats.
+
+**Pin Drop** (compass button, or type `pin` anywhere) is the hidden level. It's a pixel-grid globe you drag to spin, scroll to zoom, and tap to drop a pin.
+- **Daily five:** the same five landmarks, cities and natural wonders for everyone on a given day.
+- **Random cities:** five cities from different countries, chosen from 806 (major cities plus all capitals). You can filter by capitals only or by continent.
+
+You score up to 1,000 points per place, based on how far off you were.
+
+## Run it locally
+Open `docs/index.html` in Chrome. You don't need a server or an internet connection, because the maps, flags and libraries are bundled in `docs/`.
+
+## Host on GitHub Pages
+Push this folder to a GitHub repo, then go to Settings → Pages → Deploy from branch → `main` / `/docs`.
+
+## Rebuild the data
+The raw downloads live in `sources/`, which git ignores. To rebuild `docs/data/*.js` and `docs/flags/`:
+
+    uv run --no-project --with topojson --with shapely --with pyshp python -I -X utf8 build_data.py "<this folder>"
+
+## Sources
+- Natural Earth (public domain): countries, admin-1 for India, Canada, Mexico, Brazil, Australia, Germany and Japan, populated places, rivers, lakes, mountain ranges, deserts, seas
+- world-atlas / us-atlas (Natural Earth / US Census)
+- geoBoundaries (CC BY): Russia 2017, China 2019
+- RESOLVE Ecoregions 2017 (CC BY 4.0): biomes, dissolved and simplified
+- mledoze/countries (ODbL): names, regions, capitals, borders
+- flag-icons (MIT): flags
