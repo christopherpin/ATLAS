@@ -11,7 +11,7 @@ A personal geography-learning tool: 33 map quizzes, Marathon mode, My stats, and
 
 ## Working rules
 - It must keep running offline from file:// in Chrome: no fetch(), no CDNs (Google Fonts is the one exception, with fallbacks).
-- GitHub Pages comes later: serve `main` / `/docs`. Git is not initialised yet, so don't commit or push unless asked.
+- Repo: https://github.com/christopherpin/ATLAS (public, branch `main`). GitHub Pages, when turned on, serves `main` / `/docs`. Commit or push only when asked. `sources/` is never committed (it holds a 149 MB file, over GitHub's limit); rebuild it from the URLs in `build_data.py` and README.
 - Rebuild data with: `uv run --no-project --with topojson --with shapely --with pyshp python -I -X utf8 build_data.py "C:/Users/cmp/Documents/Atlas"`
 - Test over a local server (`python -m http.server <port> --directory docs`), because the in-app browser can't run file:// pages. Clear `atlas:*` localStorage on the test origin afterwards.
 - Personal metrics live in localStorage (`atlas:log`, `atlas:pin`, `atlas:pinlog`) and move with Export/Import on the My stats page.
