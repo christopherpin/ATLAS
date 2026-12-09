@@ -33,7 +33,11 @@ Open `docs/index.html` in Chrome. You don't need a server or an internet connect
 Push this folder to a GitHub repo, then go to Settings → Pages → Deploy from branch → `main` / `/docs`.
 
 ## Rebuild the data
-The raw downloads live in `sources/`, which git ignores. To rebuild `docs/data/*.js` and `docs/flags/`:
+The raw downloads live in `sources/`, which git ignores (about 200 MB, and one file is over GitHub's 100 MB limit). On a fresh clone, fetch them first with Python's standard library alone:
+
+    python -I fetch_sources.py
+
+Then rebuild `docs/data/*.js` and `docs/flags/`:
 
     uv run --no-project --with topojson --with shapely --with pyshp python -I -X utf8 build_data.py "<this folder>"
 
