@@ -61,14 +61,14 @@ circle.q{stroke-width:1.2;fill-opacity:.95}
 path.q:hover{fill:light-dark(#dbe8f1,#7d9bb0)}
 .q.f{fill:var(--gold)}.q.m{fill:var(--coral)}.q.l{fill:var(--amber)}
 .q.x{fill:var(--coral);fill-opacity:.6}
-.q.t{stroke:var(--sel);stroke-width:3;animation:pulse 1s ease-in-out infinite}
+.q.t,.q.hl{stroke:var(--sel);stroke-width:3;animation:pulse 1s ease-in-out infinite}
 .q.ph{fill:var(--ph);stroke:light-dark(rgba(16,32,43,.45),rgba(255,255,255,.35));stroke-dasharray:3 2}
 .q.ph:hover{fill:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.3))}
 .q.ph.f{fill:var(--gold);fill-opacity:.85}.q.ph.m{fill:var(--coral);fill-opacity:.85}.q.ph.l{fill:var(--amber);fill-opacity:.85}
 .q.ln,.q.ln:hover,.q.ln.f,.q.ln.m,.q.ln.l,.q.ln.x{fill:none}
 .q.ln{stroke:var(--river);stroke-width:2.2}.q.ln:hover{stroke:#fff}
 .q.ln.f{stroke:var(--gold);stroke-width:3.4}.q.ln.m{stroke:var(--coral);stroke-width:3.4}.q.ln.l{stroke:var(--amber);stroke-width:3.4}.q.ln.x{stroke:var(--coral)}
-.hit,.hit:hover,.hit.f,.hit.m,.hit.l,.hit.x,.hit.t{fill:none;stroke:transparent;stroke-width:12;animation:none}
+.hit,.hit:hover,.hit.f,.hit.m,.hit.l,.hit.x,.hit.t,.hit.hl{fill:none;stroke:transparent;stroke-width:12;animation:none}
 @keyframes pulse{50%{stroke-width:6}}
 .lab{font:600 11px "Source Sans 3",sans-serif;fill:light-dark(#0b1b26,#fff);paint-order:stroke;stroke:light-dark(#fff,#0b1b26);stroke-width:3px;pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:600 14px "Source Sans 3",sans-serif;padding:5px 10px;border-radius:6px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));display:none;z-index:4}
@@ -85,14 +85,15 @@ path.q:hover{fill:light-dark(#dbe8f1,#7d9bb0)}
 .flag{display:grid;gap:4px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;font:600 12px/1.2 "Source Sans 3",sans-serif;text-align:center}
 .flag img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;border:3px solid var(--line);display:block}
 .flag.f img{border-color:var(--gold)}.flag.m img{border-color:var(--coral)}.flag.l img{border-color:var(--amber)}
-.flag.x img{border-color:var(--coral);opacity:.6}.flag.t img{border-color:var(--sel);animation:fl 1s infinite}
+.flag.x img{border-color:var(--coral);opacity:.6}.flag.t img,.flag.hl img{border-color:var(--sel);animation:fl 1s infinite}
 @keyframes fl{50%{transform:scale(1.06)}}
 .flag span{min-height:15px}
 .roll{padding:18px max(4vw,16px) 40px;display:grid;gap:18px}
 h2{font:600 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
 .names{display:flex;flex-wrap:wrap;gap:6px}
-.names span{font-size:14px;padding:3px 10px;border-radius:14px;background:light-dark(#fbe7b8,#4a3a14)}
-.names.m span{background:light-dark(#f8d3cc,#4c1f18)}
+.names button{font:14px/1.5 "Source Sans 3",sans-serif;color:var(--ink);border:0;padding:3px 10px;border-radius:14px;background:light-dark(#fbe7b8,#4a3a14);cursor:pointer}
+.names button:hover{filter:brightness(.94)}
+.names.m button{background:light-dark(#f8d3cc,#4c1f18)}
 .note{font-size:13px;color:var(--mute)}
 [hidden]{display:none!important}
 /* stats */
@@ -140,7 +141,7 @@ body.kb .stat{font-size:20px;flex:none}
 body.kb .play{flex:1 1 auto}
 body.kb .btn{padding:0 12px}
 body.kb .zoom button{width:38px;height:38px}
-@media(prefers-reduced-motion:reduce){.q.t,.flag.t img{animation:none}.q{transition:none}}
+@media(prefers-reduced-motion:reduce){.q.t,.q.hl,.flag.t img,.flag.hl img{animation:none}.q{transition:none}}
 @media(max-width:600px){.stat{font-size:24px}.play{flex-basis:100%}.fig{height:62vh}.grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding-right:64px}}
 </style>
 </head>
@@ -362,7 +363,7 @@ function render(){
   const path=d3.geoPath(proj);
   const globe=!q.ext&&!q.plain&&q.kind!=='adm'&&q.kind!=='neighbors';
   fig.classList.toggle('globe',globe);fig.classList.toggle('plain',!!q.plain);
-  svg.attr('viewBox',`0 0 ${W} ${H}`).selectAll('*').remove();
+  svg.interrupt().attr('viewBox',`0 0 ${W} ${H}`).selectAll('*').remove();
   gz=svg.append('g');
   if(globe)gz.append('path').attr('class','sea').attr('d',path({type:'Sphere'}));
   if(!q.plain)gz.append('path').attr('class','grat').attr('d',path(d3.geoGraticule10()));
@@ -427,12 +428,21 @@ function ui(){
   if(seqType()&&!running)$('#prompt').textContent=done?'Done.':'Press Start: we name a capital, you type its country.';
   if(mode==='find'&&!running)$('#prompt').textContent=done?'Done.':q.kind==='flags'?'Press Start: we name it, you click the flag.':'Press Start: we name it, you click it.';
   $('#fh').textContent=mode==='find'?'Found first try or late':'Found';
-  fillNames('#found',items.map((it,i)=>st[i]===1||st[i]===3?label(it):null).filter(Boolean));
-  const ml=items.map((it,i)=>st[i]===2?label(it):null).filter(Boolean);
+  fillNames('#found',items.map((_,i)=>i).filter(i=>st[i]===1||st[i]===3));
+  const ml=items.map((_,i)=>i).filter(i=>st[i]===2);
   $('#mbox').hidden=!ml.length;fillNames('#missed',ml);
   if(kbOn&&!running)ans.blur();kbCheck();
 }
-function fillNames(sel,list){const el=$(sel);el.innerHTML='';for(const t of list){const s=document.createElement('span');s.textContent=t;el.append(s)}}
+// found/missed tags are buttons: tapping one shows that place on the map
+function fillNames(sel,list){const el=$(sel);el.innerHTML='';for(const i of list){const b=document.createElement('button');b.type='button';b.dataset.n=i;b.textContent=label(items[i]);b.title='Show on the map';el.append(b)}}
+let hlT=0;
+function showPlace(i){if(!items[i]||!els[i]||!els[i].length)return;
+  unflash('hl');clearTimeout(hlT);
+  const r=fig.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fig.scrollIntoView({behavior:'smooth',block:r.height>innerHeight?'start':'center'});
+  if(q.kind==='flags'){els[i][0].scrollIntoView({behavior:'smooth',block:'nearest'})}else flyTo(i);
+  flash(i,'hl');hlT=setTimeout(()=>unflash('hl'),2400);
+  setTimeout(()=>{showTip(i);setTimeout(()=>{if(performance.now()-tipPinned>=1900)tip.style.display='none'},2000)},500)}
+for(const sel of ['#found','#missed'])$(sel).addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)showPlace(+b.dataset.n)});
 const limitFor=()=>Math.max(q.min||180,Math.ceil(items.length*q.sec/30)*30);
 
 function start(){
@@ -509,13 +519,15 @@ function kbLayout(){if(!kbOn)return;const h=vv?vv.height:innerHeight,t=vv?vv.off
 function kbSet(on){if(on===kbOn)return;kbOn=on;document.body.classList.toggle('kb',on);
   if(on){kbScroll=scrollY;kbLayout()}else{fig.style.top=fig.style.height=bar.style.top='';scrollTo(0,kbScroll)}}
 function kbCheck(){if(touchUI)kbSet(touchUI.matches&&running&&mode==='type'&&document.activeElement===ans&&!$('#app').hidden)}
-function kbShow(i){if(!kbOn||!zoom||q.kind==='flags')return;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+function kbShow(i){if(!kbOn||!zoom||q.kind==='flags')return;if(flyTo(i))flash(i,'t',1400)}
+// zoom so place i is on screen and big enough to see; returns false if it has no shape to show
+function flyTo(i){if(!zoom||q.kind==='flags')return false;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   for(const e of els[i]||[]){if(e.classList.contains('hit'))continue;try{const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}catch(_){}}
-  if(!(x1>=x0))return;flash(i,'t',1400);
+  if(!(x1>=x0))return false;
   const t=d3.zoomTransform(svg.node()),size=Math.max(x1-x0,y1-y0);
-  if(t.applyX(x0)>=0&&t.applyY(y0)>=0&&t.applyX(x1)<=W&&t.applyY(y1)<=H&&size*t.k>=16)return;
+  if(t.applyX(x0)>=0&&t.applyY(y0)>=0&&t.applyX(x1)<=W&&t.applyY(y1)<=H&&size*t.k>=16)return true;
   const k=Math.max(1,Math.min(8,Math.min(W,H)*.35/Math.max(size,1)));
-  svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))}
+  svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));return true}
 ans.addEventListener('focus',kbCheck);
 ans.addEventListener('blur',()=>setTimeout(kbCheck,120));
 if(vv){vv.addEventListener('resize',kbLayout);vv.addEventListener('scroll',kbLayout)}
