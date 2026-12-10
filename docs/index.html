@@ -406,6 +406,8 @@ function paint(i){const s=st[i],it=items[i];
 const setSt=(i,s)=>{st[i]=s;paint(i)};
 function flash(i,c,ms){for(const e of els[i]||[])e.classList.add(c);if(ms)setTimeout(()=>{for(const e of els[i]||[])e.classList.remove(c)},ms)}
 function unflash(c){document.querySelectorAll('#fig .'+c).forEach(e=>e.classList.remove(c))}
+// Capital → country in Type mode: one capital at a time, you type its country.
+const seqType=()=>mode==='type'&&q.kind==='revcap';
 const label=it=>it.sub?`${it.name} (${it.sub})`:it.name;
 
 function ui(){
@@ -416,12 +418,13 @@ function ui(){
   if(mar)$('#best').textContent=`Marathon ${mar.i+1} / ${mar.ks.length}`;
   $('#clockl').textContent=mode==='type'?'Time left':'Time';
   if(!running)$('#clock').firstChild.textContent=mode==='type'?fmt(limitFor()):'0:00';
-  ans.hidden=mode!=='type';$('#prompt').hidden=mode!=='find';$('#skip').hidden=!(mode==='find'&&running);
+  ans.hidden=mode!=='type';$('#prompt').hidden=!(mode==='find'||seqType());$('#skip').hidden=!((mode==='find'||seqType())&&running);
   $('#go').hidden=mode==='study'||!!mar;$('#mnext').hidden=!mar;$('#mend').hidden=!mar;
   if(mar){$('#mnext').textContent=mar.i+1<mar.ks.length?(running?'Finish + next quiz':'Next quiz'):(running?'Finish marathon':'See marathon total');$('#best').textContent=`Marathon ${mar.i+1} / ${mar.ks.length}`}$('#go').textContent=running?'Give up':q.kind==='neighbors'&&done?'Next country':done?'Play again':'Start';
   ans.disabled=!running;
   const what={capitals:'a capital',revcap:'a country',points:'a city',flags:'a country',neighbors:'a neighbour',phys:'a name'}[q.kind]||'a name';
-  ans.placeholder=running?`Type ${what}…`:'Press Start, then type names';
+  ans.placeholder=running?(seqType()?'Type its country…':`Type ${what}…`):'Press Start, then type names';
+  if(seqType()&&!running)$('#prompt').textContent=done?'Done.':'Press Start: we name a capital, you type its country.';
   if(mode==='find'&&!running)$('#prompt').textContent=done?'Done.':q.kind==='flags'?'Press Start: we name it, you click the flag.':'Press Start: we name it, you click it.';
   $('#fh').textContent=mode==='find'?'Found first try or late':'Found';
   fillNames('#found',items.map((it,i)=>st[i]===1||st[i]===3?label(it):null).filter(Boolean));
@@ -437,7 +440,7 @@ function start(){
   st=new Int8Array(items.length);items.forEach((_,i)=>paint(i));unflash('t');hideMsg();
   running=true;done=false;t0=performance.now();limit=limitFor();
   clearInterval(tick);tick=setInterval(clock,250);
-  if(mode==='type'){ans.disabled=false;ans.value='';ui();ans.focus()}
+  if(mode==='type'){ans.disabled=false;ans.value='';if(seqType()){queue=shuffle(items.map((_,i)=>i));next()}ui();ans.focus()}
   else{queue=shuffle(items.map((_,i)=>i));next()}
   ui();
 }
@@ -466,7 +469,7 @@ function next(){
   unflash('t');cur=queue.find(i=>!st[i]);tries=0;
   if(cur===undefined){finish();return}
   const it=items[cur];$('#prompt').innerHTML='';$('#prompt').append(document.createTextNode(it.prompt||it.name));
-  const sm=document.createElement('small');sm.textContent=`${queue.filter(i=>!st[i]).length} left · click it ${q.kind==='flags'?'in the grid':'on the map'}`;$('#prompt').append(sm);
+  const sm=document.createElement('small');sm.textContent=`${queue.filter(i=>!st[i]).length} left · `+(seqType()?'type its country':`click it ${q.kind==='flags'?'in the grid':'on the map'}`);$('#prompt').append(sm);
 }
 function pick(i){
   if(mode==='study'){showTip(i);return}
@@ -484,13 +487,17 @@ const hitOf=e=>{const t=e.target.closest&&e.target.closest('[data-i]');return t?
 fig.addEventListener('click',e=>{const i=hitOf(e);if(i!==undefined)pick(i)});
 fig.addEventListener('mousemove',e=>{const i=hitOf(e);
   if(performance.now()-tipPinned<900)return;
-  const capOnly=i!==undefined&&q.kind==='revcap'&&!(mode==='study'||st[i]||done);
+  const capOnly=i!==undefined&&q.kind==='revcap'&&!running&&!(mode==='study'||st[i]||done);
   if(i===undefined||!(capOnly||mode==='study'||st[i]||done)){tip.style.display='none';return}
   const f=fig.getBoundingClientRect();tip.textContent=capOnly?items[i].sub:label(items[i]);tip.style.display='block';tip.style.left=(e.clientX-f.left)+'px';tip.style.top=(e.clientY-f.top)+'px'});
 fig.addEventListener('mouseleave',()=>{tip.style.display='none'});
 
 ans.addEventListener('input',()=>{
-  if(!running||mode!=='type')return;const hit=(aliasMap.get(norm(ans.value))||[]).find(i=>!st[i]);
+  if(!running||mode!=='type')return;
+  if(seqType()){if(cur<0||st[cur]||!(aliasMap.get(norm(ans.value))||[]).includes(cur))return;
+    const h=cur;setSt(h,1);ans.value='';ans.classList.add('ok');setTimeout(()=>ans.classList.remove('ok'),300);
+    next();flash(h,'t',1200);kbShow(h);ui();return}
+  const hit=(aliasMap.get(norm(ans.value))||[]).find(i=>!st[i]);
   if(hit===undefined)return;setSt(hit,1);ans.value='';ans.classList.add('ok');setTimeout(()=>ans.classList.remove('ok'),300);
   kbShow(hit);ui();if(st.every(s=>s))finish();
 });
@@ -515,7 +522,7 @@ if(vv){vv.addEventListener('resize',kbLayout);vv.addEventListener('scroll',kbLay
 for(const el of [bar,fig])el.addEventListener('mousedown',e=>{if(kbOn&&e.target.closest('button'))e.preventDefault()});
 fig.addEventListener('touchstart',e=>{if(kbOn&&!e.target.closest('button'))e.preventDefault()},{capture:true,passive:false});
 $('#go').addEventListener('click',()=>running?finish():start());
-$('#skip').addEventListener('click',()=>{if(cur<0)return;setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>running&&next(),1100)});
+$('#skip').addEventListener('click',()=>{if(cur<0)return;setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>running&&next(),1100);if(seqType())ans.focus()});
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{
   stop();mode=b.dataset.m;done=false;st=new Int8Array(items.length);unflash('t');
   document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));
