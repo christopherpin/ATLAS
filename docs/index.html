@@ -138,6 +138,25 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .prounds div{background:#13283a;border-radius:10px;padding:10px 14px;min-width:150px;font-size:14px}
 .prounds b{display:block;font:600 20px/1.1 "Barlow Condensed",sans-serif}
 .mchip{background:var(--gold);border-color:var(--gold);color:#10202b}
+/* guess shape: one dark silhouette, guesses listed beside it (under it on narrow screens) */
+.q.sh,path.q.sh:hover{fill:var(--tg);stroke:var(--tg);stroke-width:1.2;stroke-linejoin:round;cursor:inherit}
+.q.sh.f,path.q.sh.f:hover{fill:var(--gold);stroke:var(--gold)}.q.sh.m,path.q.sh.m:hover{fill:var(--coral);stroke:var(--coral)}
+.q.sh.ln,path.q.sh.ln:hover{fill:none;stroke-width:3.4}
+.play{position:relative}
+.sug{position:absolute;left:0;top:calc(100% + 6px);width:min(100%,420px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.sug button{display:block;width:100%;min-height:42px;padding:6px 14px;border:0;background:none;color:var(--ink);font:16px/1.3 "Source Sans 3",sans-serif;text-align:left;cursor:pointer}
+.sug button[aria-selected=true],.sug button:hover{background:var(--line)}
+.sug p{margin:0;padding:10px 14px;color:var(--mute);font-size:15px}
+body.kb .sug{top:auto;bottom:calc(100% + 8px);width:100%}
+body.kb .sug button{min-height:38px}
+body.shp .ctx{max-width:calc(100% - 84px)}
+body.kb.shp #clock{display:none}
+.gs{position:absolute;left:12px;top:64px;width:300px;z-index:2;display:grid;gap:5px;margin:0;padding:0;list-style:none;pointer-events:none}
+.gs li{display:grid;grid-template-columns:1fr auto 22px 44px;gap:8px;align-items:center;padding:6px 12px;border-radius:8px;background:linear-gradient(90deg,light-dark(#fbe7b8,#4a3a14) var(--p),var(--panel) var(--p));font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
+.gs li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.gs li span:last-child{text-align:right}
+.gs svg{width:20px;height:20px;display:block}
+#slen{flex:none;font:600 15px "Source Sans 3",sans-serif;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
 /* phone typing: while the keyboard is open, the map fills the visible area above a compact answer bar (positions set from visualViewport in JS) */
 body.kb{overflow:hidden}
 body.kb #fig{position:fixed;left:0;right:0;z-index:29;height:auto}
@@ -148,7 +167,7 @@ body.kb .play{flex:1 1 auto}
 body.kb .btn{padding:0 12px}
 body.kb .zoom button{width:38px;height:38px}
 @media(prefers-reduced-motion:reduce){.q.t,.q.hl,.flag.t img,.flag.hl img{animation:none}.q{transition:none}}
-@media(max-width:600px){.stat{font-size:24px}.play{flex-basis:100%}.fig{height:62vh}.grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding-right:64px}}
+@media(max-width:600px){.seg button{padding:0 9px;font-size:14px}.gs{top:auto;bottom:10px;right:12px;width:auto;gap:3px}.gs li{padding:3px 10px;font-size:14px}#msgback{z-index:3}.stat{font-size:24px}.play{flex-basis:100%}.fig{height:62vh}.grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding-right:64px}}
 </style>
 </head>
 <body>
@@ -161,13 +180,15 @@ body.kb .zoom button{width:38px;height:38px}
 <nav class="tabs" id="tabs" aria-label="Quizzes"></nav>
 <section class="bar">
   <div class="seg" role="group" aria-label="Mode">
-    <button data-m="type" aria-pressed="true">Type names</button><button data-m="find" aria-pressed="false">Find on map</button><button data-m="study" aria-pressed="false">Study</button>
+    <button data-m="type" aria-pressed="true">Type names</button><button data-m="find" aria-pressed="false">Find on map</button><button data-m="study" aria-pressed="false">Study</button><button data-m="shape" aria-pressed="false">Guess shape</button>
   </div>
   <div class="stat" id="score">0 / 0<small id="best">Best: none yet</small></div>
   <div class="stat" id="clock">0:00<small id="clockl">Time left</small></div>
   <div class="play">
     <input id="ans" autocomplete="off" spellcheck="false" placeholder="Press Start, then type names" aria-label="Answer" disabled>
     <div id="prompt" hidden></div>
+    <div class="sug" id="sug" role="listbox" aria-label="Matching names" hidden></div>
+    <select id="slen" aria-label="How many shapes" hidden><option value="10">10 shapes</option><option value="all">All shapes</option></select>
     <button class="btn" id="go">Start</button><button class="btn alt" id="skip" hidden>Skip</button><button class="btn" id="mnext" hidden>Next quiz</button><button class="btn alt" id="mend" hidden>End marathon</button>
   </div>
 </section>
@@ -175,6 +196,7 @@ body.kb .zoom button{width:38px;height:38px}
   <svg id="map" role="img" aria-label="Quiz map"></svg>
   <div class="grid" id="grid" hidden></div>
   <div class="ctx" id="ctx" hidden></div>
+  <ol class="gs" id="gs" aria-label="Your guesses" aria-live="polite" hidden></ol>
   <div class="zoom" id="zoomb"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zre" aria-label="Reset zoom">⟲</button></div>
   <div class="tip" id="tip"></div>
   <div class="msg" id="msg"><b>Loading maps…</b><span id="msgt"></span><button class="msgx" id="msgx" aria-label="Close and review the map" title="Close" hidden>×</button></div>
@@ -302,23 +324,23 @@ let ctr=[],wf=[],byId,byName;
 const featOf=c=>byId.get(c.id)||byName.get(c.name)||null;
 
 async function load(qz){
-  q=qz;stop();tip.style.display='none';showMsg('Loading maps…','');
+  q=qz;stop();if(mode!==modeFor(q))setMode(modeFor(q));tip.style.display='none';showMsg('Loading maps…','');
   group=q.g;drawTabs();
   const world=await getJSON('world');ctr=await getJSON('countries');
-  if(!wf.length){wf=topojson.feature(world,world.objects.countries).features;byId=new Map(wf.map(f=>[f.id,f]));byName=new Map(wf.map(f=>[f.properties.name,f]))}
+  if(!wf.length){wf=topojson.feature(world,world.objects.countries).features;byId=new Map();for(const f of wf){const o=byId.get(f.id);if(!o||d3.geoArea(f)>d3.geoArea(o))byId.set(f.id,f)}/* Ashmore and Cartier shares Australia's id: keep the bigger one */byName=new Map(wf.map(f=>[f.properties.name,f]))}
   bg=wf;extra=null;$('#ctx').hidden=true;
   const pick=c=>!q.region||c.region===q.region;
   if(q.kind==='countries'){
     items=ctr.filter(pick).map(c=>({name:c.name,aliases:[c.name,...c.aliases],feat:featOf(c),pts:[c.latlng]}));
   }else if(q.kind==='capitals'){
-    items=ctr.filter(c=>c.capital.length&&pick(c)).map(c=>({name:c.capital[0],sub:c.name,aliases:c.capAliases,pts:c.capPts,dot:true}));
+    items=ctr.filter(c=>c.capital.length&&pick(c)).map(c=>({name:c.capital[0],sub:c.name,aliases:c.capAliases,pts:c.capPts,dot:true,shape:featOf(c)}));
   }else if(q.kind==='revcap'){
     items=ctr.filter(c=>c.capital.length).map(c=>({name:c.name,sub:c.capital[0],prompt:c.capital[0],aliases:[c.name,...c.aliases],feat:featOf(c),pts:c.capPts,capLab:c.capital[0]}));
   }else if(q.kind==='flags'){
     items=shuffle(ctr.map(c=>({name:c.name,aliases:[c.name,...c.aliases],a2:c.a2})));
   }else if(q.kind==='points'){
     const d=await getJSON(q.file);items=d.map(p=>({name:p.name,sub:p.sub,aliases:p.aliases,pts:[p.pt],dot:true}));
-    if(q.bgFile){const t=await getJSON(q.bgFile);bg=topojson.feature(t,t.objects.states).features.filter(f=>!US_OUT.includes(f.properties.name))}
+    if(q.bgFile){const t=await getJSON(q.bgFile);bg=topojson.feature(t,t.objects.states).features.filter(f=>!US_OUT.includes(f.properties.name));items.forEach(it=>it.shape=bg.find(f=>f.properties.name===it.sub))}
   }else if(q.kind==='phys'){
     const d=await getJSON(q.file);d.features.forEach(fixWinding);
     items=d.features.map(f=>({name:f.properties.name,aliases:physAliases(f.properties),feat:f,line:!!q.line,ph:!q.line,color:f.properties.color,z:f.properties.z,pts:[]}));
@@ -340,7 +362,7 @@ async function load(qz){
 function prepared(){
   aliasMap=new Map();
   items.forEach((it,i)=>new Set(it.aliases.map(norm)).forEach(a=>{if(!a)return;if(!aliasMap.has(a))aliasMap.set(a,[]);aliasMap.get(a).push(i)}));
-  st=new Int8Array(items.length);done=false;
+  st=new Int8Array(items.length);done=false;shReset();
   hideMsg();render();ui();
 }
 function newRound(auto){
@@ -358,6 +380,7 @@ function extentFeat(e){const[x0,y0,x1,y1]=e;const xm=x1<x0?(x0+x1+360)/2:(x0+x1)
 
 function render(){
   W=fig.clientWidth;H=fig.clientHeight;if(!W||!H||!items.length)return;
+  if(mode==='shape'){renderShape();return}
   const isFlags=q.kind==='flags';
   grid.hidden=!isFlags;$('#zoomb').hidden=isFlags;
   if(isFlags){renderFlags();return}
@@ -420,19 +443,20 @@ const seqType=()=>mode==='type'&&q.kind==='revcap';
 const label=it=>it.sub?`${it.name} (${it.sub})`:it.name;
 
 function ui(){
-  const n=items.length,found=st.reduce((a,s)=>a+(s===1||s===3),0);
+  const shp=mode==='shape',n=shp?(running||done?queue.length:shCount()):items.length,found=st.reduce((a,s)=>a+(s===1||s===3),0);
   $('#score').firstChild.textContent=`${mode==='find'?st.reduce((a,s)=>a+(s===1),0):found} / ${n}`;
-  const b=bestOf(q.k,mode);
+  const b=bestOf(q.k,logMode());
   $('#best').textContent=mode==='study'?'Studying':q.kind==='neighbors'?`Perfect rounds: ${nbStats.perfect} / ${nbStats.rounds}`:b?`Best: ${b.good} / ${b.n}`:'Best: none yet';
   if(mar)$('#best').textContent=`Marathon ${mar.i+1} / ${mar.ks.length}`;
   $('#clockl').textContent=mode==='type'?'Time left':'Time';
   if(!running)$('#clock').firstChild.textContent=mode==='type'?fmt(limitFor()):'0:00';
-  ans.hidden=mode!=='type';$('#prompt').hidden=!(mode==='find'||seqType());$('#skip').hidden=!((mode==='find'||seqType())&&running);
+  ans.hidden=mode!=='type'&&!shp;$('#prompt').hidden=!(mode==='find'||seqType());$('#skip').hidden=!((mode==='find'||shp||seqType())&&running);$('#skip').textContent=shp&&shOver?'Next shape':'Skip';$('#slen').hidden=!shp||running||!!mar||shPool().length<=10;document.querySelector('[data-m=shape]').disabled=!canShape(q);
   $('#go').hidden=mode==='study'||!!mar;$('#mnext').hidden=!mar;$('#mend').hidden=!mar;
   if(mar){$('#mnext').textContent=mar.i+1<mar.ks.length?(running?'Finish + next quiz':'Next quiz'):(running?'Finish marathon':'See marathon total');$('#best').textContent=`Marathon ${mar.i+1} / ${mar.ks.length}`}$('#go').textContent=running?'Give up':q.kind==='neighbors'&&done?'Next country':done?'Play again':'Start';
   ans.disabled=!running;
   const what={capitals:'a capital',revcap:'a country',points:'a city',flags:'a country',neighbors:'a neighbour',phys:'a name'}[q.kind]||'a name';
   ans.placeholder=running?(seqType()?'Type its country…':`Type ${what}…`):'Press Start, then type names';
+  document.body.classList.toggle('shp',shp);if(shp)shapeUI();else{$('#gs').hidden=true;$('#sug').hidden=true}
   if(seqType()&&!running)$('#prompt').textContent=done?'Done.':'Press Start: we name a capital, you type its country.';
   if(mode==='find'&&!running)$('#prompt').textContent=done?'Done.':q.kind==='flags'?'Press Start: we name it, you click the flag.':'Press Start: we name it, you click it.';
   $('#fh').textContent=mode==='find'?'Found first try or late':'Found';
@@ -442,9 +466,10 @@ function ui(){
   if(kbOn&&!running)ans.blur();kbCheck();
 }
 // found/missed tags are buttons: tapping one shows that place on the map
-function fillNames(sel,list){const el=$(sel);el.innerHTML='';for(const i of list){const b=document.createElement('button');b.type='button';b.dataset.n=i;b.textContent=label(items[i]);b.title='Show on the map';el.append(b)}}
+function fillNames(sel,list){const el=$(sel);el.innerHTML='';for(const i of list){const b=document.createElement('button');b.type='button';b.dataset.n=i;b.textContent=label(items[i]);b.title=mode==='shape'?'Show its shape':'Show on the map';el.append(b)}}
 let hlT=0;
-function showPlace(i){if(!items[i]||!els[i]||!els[i].length)return;
+function showPlace(i){if(mode==='shape'){if(!running&&items[i]){shI=i;shG=[];shOver=true;hideMsg();renderShape();shapeUI();fig.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
+  if(!items[i]||!els[i]||!els[i].length)return;
   unflash('hl');clearTimeout(hlT);
   const r=fig.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fig.scrollIntoView({behavior:'smooth',block:r.height>innerHeight?'start':'center'});
   if(q.kind==='flags'){els[i][0].scrollIntoView({behavior:'smooth',block:'nearest'})}else flyTo(i);
@@ -459,6 +484,7 @@ function start(){
   running=true;done=false;t0=performance.now();limit=limitFor();
   clearInterval(tick);tick=setInterval(clock,250);
   if(mode==='type'){ans.disabled=false;ans.value='';if(seqType()){queue=shuffle(items.map((_,i)=>i));next()}ui();ans.focus()}
+  else if(mode==='shape'){ans.disabled=false;queue=shuffle(shPool()).slice(0,shCount());shSolved=[];shapeNext();ans.focus()}
   else{queue=shuffle(items.map((_,i)=>i));next()}
   ui();
 }
@@ -469,18 +495,18 @@ function stop(){running=false;clearInterval(tick)}
 function finish(timeUp){
   if(!running)return;stop();done=true;
   const secs=Math.round((performance.now()-t0)/1000);
-  for(let i=0;i<st.length;i++)if(!st[i])setSt(i,2);
+  const shp=mode==='shape';for(let i=0;i<st.length;i++)if(!st[i]&&(!shp||queue.includes(i)))setSt(i,2);
   unflash('t');
-  const n=items.length,good=st.reduce((a,s)=>a+(s===1),0),late=st.reduce((a,s)=>a+(s===3),0);
-  const prev=bestOf(q.k,mode);
+  const n=shp?queue.length:items.length,good=st.reduce((a,s)=>a+(s===1),0),late=st.reduce((a,s)=>a+(s===3),0);
+  const prev=bestOf(q.k,logMode());
   const quizName=q.kind==='neighbors'?`Neighbours of ${nbTarget.name}`:q.l;
-  const rec={q:q.k,qn:quizName,mode,n,good,late,secs,at:Date.now(),missed:items.filter((_,i)=>st[i]===2).map(label)};
+  const rec={q:q.k,qn:quizName,mode:logMode(),n,good,late,secs,at:Date.now(),missed:items.filter((_,i)=>st[i]===2).map(label)};
   logPlay(rec);marRecord(rec);
   let note='';
   if(q.kind==='neighbors'){nbStats.rounds++;if(good===n)nbStats.perfect++}
   else if(!prev||good/n>prev.good/prev.n)note='New best. ';
   if(mar)note+=mar.i+1<mar.ks.length?`Press Next quiz for ${(QZ.find(z=>z.k===mar.ks[mar.i+1])||{}).l}. `:'Press Next quiz to see your marathon total. ';
-  showMsg(`${good} / ${n}`,(timeUp?'Time is up. ':'')+(mode==='find'&&late?`${late} more found after a miss. `:'')+note+(good<n?'Missed ones are in coral; close this and hover or tap them to learn the names.':'Perfect.'),true);
+  showMsg(`${good} / ${n}`,(timeUp?'Time is up. ':'')+(mode==='find'&&late?`${late} more found after a miss. `:'')+note+(shp?shapeSummary():good<n?'Missed ones are in coral; close this and hover or tap them to learn the names.':'Perfect.'),true);
   ui();
 }
 function next(){
@@ -496,6 +522,78 @@ function pick(i){
   flash(i,'x',700);showTip(i,"That's ");
   if(++tries>=3){setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>{if(running)next()},1300)}
 }
+
+/* ---------- guess shape: a silhouette, six guesses, each miss says how far off and which way ---------- */
+const TRIES=6,EARTH=6371;
+let pref='type',shI=-1,shG=[],shOver=false,shSolved=[],shSel=0,shList=[],shMax=0;
+const canShape=z=>['countries','capitals','adm'].includes(z.kind)||z.kind==='phys'&&z.k!=='biomes'||!!z.bgFile;
+const shapeOf=it=>it.name==='Southern Ocean'?null:it.shape||it.feat;// a ring around the pole has no outline to guess
+const shPool=()=>items.map((_,i)=>i).filter(i=>shapeOf(items[i]));
+const shAll=()=>$('#slen').value==='all';
+const shCount=()=>{const n=shPool().length;return shAll()?n:Math.min(10,n)};
+const logMode=()=>mode==='shape'&&shAll()?'shape-all':mode;
+function shReset(){shI=-1;shG=[];shOver=false;shSolved=[];shMax=0;ans.value='';$('#sug').hidden=true}
+// drop far-off islands (French Guiana, Hawaii, Svalbard) so the mainland fills the frame; true archipelagos keep every island
+function trimShape(f){const g=f.geometry;if(g.type!=='MultiPolygon'||!['countries','capitals','adm','points'].includes(q.kind))return f;
+  const ps=g.coordinates.map(c=>{const p={type:'Polygon',coordinates:c};return{c,a:d3.geoArea(p),pts:c[0]}}).sort((a,b)=>b.a-a.a);
+  const total=ps.reduce((s,p)=>s+p.a,0),keep=[ps[0]],rest=ps.slice(1),thin=a=>a.filter((_,i)=>i%Math.ceil(a.length/60)===0);
+  for(const p of ps)p.t=thin(p.pts);
+  const mid=d3.geoCentroid({type:'Polygon',coordinates:ps[0].c}),reach=.38*Math.max(...ps[0].t.map(p=>d3.geoDistance(mid,p)));
+  for(let grew=true;grew;){grew=false;for(let i=rest.length-1;i>=0;i--){const p=rest[i];
+    if(keep.some(o=>o.t.some(x=>p.t.some(y=>d3.geoDistance(x,y)<reach)))){keep.push(p);rest.splice(i,1);grew=true}}}
+  return keep.reduce((s,p)=>s+p.a,0)<.8*total?f:{type:'Feature',properties:f.properties,geometry:{type:'MultiPolygon',coordinates:keep.map(p=>p.c)}}}
+const cut=it=>it.cut||(it.cut=trimShape(shapeOf(it)));
+const spot=it=>it.at||(it.at=it.dot||!shapeOf(it)?it.pts[0]:d3.geoCentroid(cut(it)));
+function renderShape(){
+  grid.hidden=true;$('#zoomb').hidden=false;fig.classList.remove('globe');fig.classList.add('plain');
+  svg.interrupt().attr('viewBox',`0 0 ${W} ${H}`).selectAll('*').remove();gz=svg.append('g');els=items.map(()=>[]);
+  zoom=d3.zoom().scaleExtent([1,12]).translateExtent([[0,0],[W,H]]).on('zoom',e=>gz.attr('transform',e.transform));
+  svg.call(zoom).on('dblclick.zoom',null).call(zoom.transform,d3.zoomIdentity);k=1;
+  const it=items[shI];if(!it||!shapeOf(it))return;
+  const f=cut(it),c=d3.geoCentroid(f),wide=W>700;
+  const box=wide?[[330,30],[W-76,H-30]]:[[24,56],[W-64,Math.max(130,H-190)]];
+  const proj=d3.geoAzimuthalEqualArea().rotate([-c[0],-c[1]]).fitExtent(box,f);
+  els[shI].push(gz.append('path').attr('class','q sh'+(it.line?' ln':'')).attr('d',d3.geoPath(proj)(f)).attr('data-i',shI).node());
+  // specks spread over open sea (Kiribati, Maldives) get a heavier outline so they can be seen
+  if(!it.line&&d3.geoPath(proj).area(f)<.02*(box[1][0]-box[0][0])*(box[1][1]-box[0][1]))els[shI][0].style.strokeWidth=6;
+  paint(shI)}
+function shapeNext(){cur=shI=queue.find(i=>!st[i])??-1;shG=[];shOver=false;ans.value='';
+  if(shI<0){shI=queue[queue.length-1];shOver=true;finish();return}
+  renderShape();ui()}
+function shapeEnd(s){shOver=true;if(s===1)shSolved.push(shG.length);setSt(shI,s);ans.value='';suggest();ui()}
+// compass heading along a straight line on a flat map, which is how people picture "north-west of here"
+function heading(a,b){const r=Math.PI/180,m=y=>Math.log(Math.tan(Math.PI/4+Math.max(-89,Math.min(89,y))*r/2));let dx=(b[0]-a[0])*r;
+  if(dx>Math.PI)dx-=2*Math.PI;if(dx<-Math.PI)dx+=2*Math.PI;return(Math.atan2(dx,m(b[1])-m(a[1]))/r+360)%360}
+function guess(i){
+  if(!running||shOver||shI<0||shG.some(g=>g.i===i))return;
+  if(!shMax){const P=items.map(spot);for(const a of P)for(const b of P)shMax=Math.max(shMax,d3.geoDistance(a,b))}
+  const a=spot(items[i]),b=spot(items[shI]),d=d3.geoDistance(a,b);
+  shG.push({i,km:Math.round(d*EARTH),dir:heading(a,b),p:i===shI?100:Math.min(99,Math.round(100*(1-d/shMax)))});
+  if(i===shI)shapeEnd(1);else if(shG.length>=TRIES)shapeEnd(2);else{ans.value='';suggest();ui()}}
+function shapeUI(){
+  const ctx=$('#ctx'),g=$('#gs'),what=q.kind==='capitals'||q.kind==='points'?'capital':'name';ctx.hidden=false;
+  if(running){const at=queue.filter(i=>st[i]).length+(shOver?0:1);
+    ctx.textContent=shOver?`${st[shI]===1?'Yes':'It was'}: ${label(items[shI])}`:`Shape ${at} of ${queue.length} · guess ${shG.length+1} of ${TRIES}`;
+    ans.placeholder=shOver?'Press Enter for the next shape':what==='capital'?'Type its capital…':'Type its name…'}
+  else{ctx.textContent=shI>=0?label(items[shI]):`Press Start, then guess the ${what} from the shape`;ans.placeholder='Press Start, then guess'}
+  g.hidden=!shG.length;
+  const C=['north','north-east','east','south-east','south','south-west','west','north-west'];
+  g.innerHTML=shG.map(x=>{const ok=x.i===shI;return`<li style="--p:${x.p}%"><span>${esc(items[x.i].name)}</span><span>${ok?'':x.km.toLocaleString()+' km'}</span><span>${ok?'':`<svg viewBox="0 0 20 20" role="img" aria-label="${C[Math.round(x.dir/45)%8]}" style="transform:rotate(${Math.round(x.dir)}deg)"><path d="M10 17V4M4.5 9.5L10 4l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`}</span><span>${x.p}%</span></li>`}).join('')}
+function shapeSummary(){const f=shSolved.filter(n=>n===1).length;
+  return shSolved.length?`${f} on the first guess, ${(shSolved.reduce((a,b)=>a+b,0)/shSolved.length).toFixed(1)} guesses on average. Close this and tap a name to see its shape.`:'Close this and tap a name to see its shape.'}
+function suggest(){const s=$('#sug'),v=norm(ans.value);shSel=0;shList=[];
+  if(mode!=='shape'||!running||shOver||!v){s.hidden=true;return}
+  const rank=it=>{const K=it.keys||(it.keys=[...new Set(it.aliases.map(norm))].filter(Boolean));return K.includes(v)?0:norm(it.name).startsWith(v)?1:K.some(a=>a.startsWith(v))?2:norm(it.name).includes(v)?3:9};
+  shList=items.map((it,i)=>({i,r:rank(it)})).filter(x=>x.r<9&&!shG.some(g=>g.i===x.i)).sort((a,b)=>a.r-b.r||a.i-b.i).slice(0,kbOn?4:6).map(x=>x.i);
+  s.innerHTML=shList.length?shList.map((i,n)=>`<button type="button" role="option" tabindex="-1" data-g="${i}" aria-selected="${n===0}">${esc(items[i].name)}</button>`).join(''):'<p>No match left in this quiz</p>';s.hidden=false}
+$('#sug').addEventListener('mousedown',e=>e.preventDefault());
+$('#sug').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){guess(+b.dataset.g);ans.focus()}});
+$('#slen').addEventListener('change',()=>{done=false;st=new Int8Array(items.length);shReset();hideMsg();render();ui()});
+ans.addEventListener('keydown',e=>{if(mode!=='shape'||!running||e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;if(shOver)shapeNext();else if(shList.length)guess(shList[shSel])}
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&shList.length){e.preventDefault();shSel=(shSel+(e.key==='ArrowDown'?1:-1)+shList.length)%shList.length;
+    [...$('#sug').children].forEach((b,n)=>b.setAttribute('aria-selected',n===shSel))}});
+ans.addEventListener('input',()=>{if(mode==='shape'){if(shOver)ans.value='';suggest()}});
 
 let tipPinned=0;
 function showTip(i,pre=''){const it=items[i];tip.textContent=pre+label(it);tip.style.display='block';
@@ -526,7 +624,7 @@ function kbLayout(){if(!kbOn)return;const h=vv?vv.height:innerHeight,t=vv?vv.off
   fig.style.top=t+'px';fig.style.height=Math.max(80,h-bh)+'px';bar.style.top=(t+h-bh)+'px'}
 function kbSet(on){if(on===kbOn)return;kbOn=on;document.body.classList.toggle('kb',on);
   if(on){kbScroll=scrollY;kbLayout()}else{fig.style.top=fig.style.height=bar.style.top='';scrollTo(0,kbScroll)}}
-function kbCheck(){if(touchUI)kbSet(touchUI.matches&&running&&mode==='type'&&document.activeElement===ans&&!$('#app').hidden)}
+function kbCheck(){if(touchUI)kbSet(touchUI.matches&&running&&(mode==='type'||mode==='shape')&&document.activeElement===ans&&!$('#app').hidden)}
 function kbShow(i){if(!kbOn||!zoom||q.kind==='flags')return;if(flyTo(i))flash(i,'t',1400)}
 // zoom so place i is on screen and big enough to see; returns false if it has no shape to show
 function flyTo(i){if(!zoom||q.kind==='flags')return false;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
@@ -542,11 +640,15 @@ if(vv){vv.addEventListener('resize',kbLayout);vv.addEventListener('scroll',kbLay
 for(const el of [bar,fig])el.addEventListener('mousedown',e=>{if(kbOn&&e.target.closest('button'))e.preventDefault()});
 fig.addEventListener('touchstart',e=>{if(kbOn&&!e.target.closest('button'))e.preventDefault()},{capture:true,passive:false});
 $('#go').addEventListener('click',()=>running?finish():start());
-$('#skip').addEventListener('click',()=>{if(cur<0)return;setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>running&&next(),1100);if(seqType())ans.focus()});
+$('#skip').addEventListener('click',()=>{if(mode==='shape'){if(shOver)shapeNext();else shapeEnd(2);ans.focus();return}if(cur<0)return;setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>running&&next(),1100);if(seqType())ans.focus()});
+// some quizzes have no single outline to guess, so Guess shape falls back to Type there and comes back on the next quiz that has one
+function modeFor(z){return pref==='shape'&&!canShape(z)?'type':pref}
+function setMode(m){const swap=(m==='shape')!==(mode==='shape');
+  stop();mode=m;done=false;st=new Int8Array(items.length);unflash('t');shReset();
+  document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));return swap}
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{
-  stop();mode=b.dataset.m;done=false;st=new Int8Array(items.length);unflash('t');
-  document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  items.forEach((_,i)=>paint(i));hideMsg();ui()}));
+  pref=b.dataset.m;if(pref!=='shape'&&q.kind!=='neighbors')$('#ctx').hidden=true;
+  if(setMode(pref)||mode==='shape')render();else items.forEach((_,i)=>paint(i));hideMsg();ui()}));
 $('#zin').addEventListener('click',()=>svg.transition().call(zoom.scaleBy,1.8));
 $('#zout').addEventListener('click',()=>svg.transition().call(zoom.scaleBy,1/1.8));
 $('#zre').addEventListener('click',()=>svg.transition().call(zoom.transform,d3.zoomIdentity));
@@ -571,7 +673,7 @@ function drawTabs(){
 let mar=null;
 function startMarathon(g){
   if(mode==='study')document.querySelector('[data-m=type]').click();
-  mar={g,ks:QZ.filter(z=>z.g===g).map(z=>z.k),i:0,res:[],t0:Date.now()};
+  pref=mode;mar={g,ks:QZ.filter(z=>z.g===g&&(mode!=='shape'||canShape(z))).map(z=>z.k),i:0,res:[],t0:Date.now()};
   if(location.hash==='#'+mar.ks[0])load(QZ.find(z=>z.k===mar.ks[0])).then(marAuto).catch(err);else location.hash=mar.ks[0];
 }
 function marAuto(){if(mar&&mar.ks[mar.i]===q.k&&!running&&!done)start();ui()}
@@ -579,7 +681,7 @@ function marRecord(r){if(mar&&mar.ks[mar.i]===q.k&&mar.res.length===mar.i)mar.re
 function marNext(){if(!mar)return;if(running)finish();if(mar.res.length===mar.i)mar.res.push({qn:q.l,n:items.length,good:0,late:0,secs:0,missed:[]});
   mar.i++;if(mar.i<mar.ks.length){location.hash=mar.ks[mar.i];return}
   const R=mar.res,n=R.reduce((a,r)=>a+r.n,0),good=R.reduce((a,r)=>a+r.good,0),late=R.reduce((a,r)=>a+(r.late||0),0),secs=R.reduce((a,r)=>a+(r.secs||0),0);
-  logPlay({q:'marathon-'+mar.g.toLowerCase().replace(/[^a-z]+/g,'-'),qn:`Marathon: ${mar.g}`,mode,n,good,late,secs,at:Date.now(),missed:[]});
+  logPlay({q:'marathon-'+mar.g.toLowerCase().replace(/[^a-z]+/g,'-'),qn:`Marathon: ${mar.g}`,mode:logMode(),n,good,late,secs,at:Date.now(),missed:[]});
   showMsg(`${good} / ${n}`,`Marathon: ${mar.g} complete in ${fmt(secs)}. `+R.map(r=>`${r.qn} ${r.good}/${r.n}`).join(' · '),true);
   mar=null;ui();
 }
@@ -608,7 +710,7 @@ function renderStats(){
   for(const r of l){const key=r.q+'|'+r.mode;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
   const rows=[...groups.values()].map(rs=>{const last=rs[rs.length-1],best=rs.reduce((b,r)=>r.good/r.n>b.good/b.n?r:b);
     return{qz:qLabel(last),mode:last.mode,plays:rs.length,best:pct(best.good,best.n),bestT:`${best.good}/${best.n}`,last:pct(last.good,last.n),avg:Math.round(rs.reduce((a,r)=>a+pct(r.good,r.n),0)/rs.length),at:last.at}}).sort((a,b)=>b.at-a.at);
-  const mName={type:'Type',find:'Find'};
+  const mName={type:'Type',find:'Find',shape:'Shape','shape-all':'Shape, all'};
   $('#byq tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.qz)}</td><td>${mName[r.mode]||esc(r.mode)}</td><td class="n">${r.plays}</td><td class="n">${esc(r.bestT)}</td><td class="n">${r.last}%</td><td class="n">${r.avg}%<span class="meter"><i style="width:${r.avg}%"></i></span></td><td>${esc(new Date(r.at).toLocaleDateString())}</td></tr>`).join(''):'<tr><td colspan="7">Finish a quiz and it shows up here.</td></tr>';
   const miss=new Map();
   for(const r of l)for(const m of r.missed||[]){const key=m+'|'+qLabel(r);miss.set(key,(miss.get(key)||0)+1)}

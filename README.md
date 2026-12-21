@@ -12,6 +12,7 @@ Geography map quizzes in one page, plus a hidden daily game.
 Modes:
 - **Type names**: a timed quiz where you type names and they fill in on the map.
 - **Find on map**: the quiz names a place and you click it. Wrong clicks tell you what you clicked, and after 3 misses the answer is shown.
+- **Guess shape**: you see one silhouette and get six guesses. Each wrong guess shows how far away it is, an arrow pointing towards the answer, and how close you are as a percentage (100% is the answer, 0% is the farthest pair of places in that quiz). A round is 10 random shapes, or pick All shapes. In the capitals quizzes you see the country or state and name its capital. Far-off islands such as Hawaii or French Guiana are left out of the silhouette. It isn't offered for Neighbours, Flags, Capital → country, Biggest cities or Biomes, and the Southern Ocean is skipped, because they have no single outline to guess.
 - **Study**: every name shows when you hover or click. In Biomes, Study mode colours the whole biome map.
 
 **Neighbours** picks a random country and asks you to name every country that borders it. Press "Next country" for a new one.
