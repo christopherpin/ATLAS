@@ -8,6 +8,7 @@ Geography map quizzes in one page, plus a hidden daily game.
 | Subdivisions | US states, Canada, Mexico, Brazil, India, Russia, China, Japan, Germany, Australia |
 | Capitals & cities | World capitals, capitals by continent, Capital → country, US state capitals, Biggest cities |
 | Physical | Rivers, Mountain ranges, Seas & oceans, Lakes, Deserts, Biomes |
+| Historical | Pick Africa, Americas, Asia, Europe, Oceania, Canada or USA, then: Key events, plus two or three old maps of that place |
 
 Modes:
 - **Type names**: a timed quiz where you type names and they fill in on the map.
@@ -16,6 +17,12 @@ Modes:
 - **Study**: every name shows when you hover or click. In Biomes, Study mode colours the whole biome map.
 
 **Neighbours** picks a random country and asks you to name every country that borders it. Press "Next country" for a new one.
+
+**Historical** has one more level than the other sections: choose a continent or country, then a quiz about its history.
+- **Key events**: 29 to 36 dots, one per event. In Find on map you are given the event and its year and click where it happened. In Type names one dot lights up with a clue and you name the event.
+- **Old maps**: the borders and names of the time, such as Africa in 1914, Europe in 1815, Asia in 1700 or Canada's districts in 1898. After each answer a card says what the place is today.
+
+The old borders are put together from today's provinces. Maps from 1900 on follow the real borders closely; earlier ones are approximate, because many frontiers were never surveyed.
 
 **My stats** (bar-chart button, top right) records every quiz you finish. It shows your plays, best, last and average score for each quiz, your day streak, total time, the places you miss most, and your recent plays. History is saved in the browser. Use **Export history** / **Import history** to back it up or move it, for example from the local file to the GitHub-hosted copy, which counts as a different site.
 
@@ -51,8 +58,12 @@ The globe tiles in `docs/data/earth/` have their own script:
 
     uv run --no-project --with pillow python -I -X utf8 build_globe.py "<this folder>"
 
+The Historical section has its own script and event list (`history_events.txt`):
+
+    uv run --no-project --with topojson --with shapely python -I -X utf8 build_history.py "<this folder>"
+
 ## Sources
-- Natural Earth (public domain): countries, admin-1 for India, Canada, Mexico, Brazil, Australia, Germany and Japan, populated places, rivers, lakes, mountain ranges, deserts, seas
+- Natural Earth (public domain): countries, admin-1 for India, Canada, Mexico, Brazil, Australia, Germany and Japan, populated places, rivers, lakes, mountain ranges, deserts, seas, and the provinces that the Historical maps are assembled from
 - Natural Earth II raster with shaded relief, water and drainages, 1:10m (public domain): the Pin Drop globe
 - world-atlas / us-atlas (Natural Earth / US Census)
 - geoBoundaries (CC BY): Russia 2017, China 2019

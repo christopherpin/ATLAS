@@ -1,0 +1,239 @@
+# Events for the Historical section, read by build_history.py.
+# name | when | latitude | longitude | other accepted names; separated by semicolons | clue
+# The clue must not contain the event's name. Any other accepted name it contains is ignored as an answer.
+
+[usa]
+Founding of Jamestown | 1607 | 37.21 | -76.78 | jamestown; jamestown settlement | First permanent English settlement in North America
+Plymouth landing | 1620 | 41.96 | -70.66 | plymouth; mayflower; pilgrims; plymouth rock; plymouth colony; mayflower landing | The Pilgrims step off the Mayflower
+Salem witch trials | 1692 | 42.52 | -70.90 | salem; witch trials | Nineteen people are hanged after neighbours accuse them of magic
+Boston Tea Party | 1773 | 42.354 | -71.05 | tea party; boston | Colonists dump a taxed cargo into the harbour
+Declaration of Independence | 1776 | 39.949 | -75.15 | declaration; independence; signing of the declaration of independence | Fifty-six delegates break with King George III
+Battle of Saratoga | 1777 | 43.00 | -73.64 | saratoga; battles of saratoga | American victory that brings France into the Revolutionary War
+Siege of Yorktown | 1781 | 37.24 | -76.51 | yorktown; battle of yorktown | Cornwallis surrenders to Washington
+Battle of New Orleans | 1815 | 29.94 | -89.99 | new orleans | Andrew Jackson beats the British two weeks after peace was signed
+Battle of the Alamo | 1836 | 29.426 | -98.486 | alamo; the alamo; siege of the alamo | Santa Anna’s army overruns a Texan mission after 13 days
+Seneca Falls Convention | 1848 | 42.91 | -76.80 | seneca falls | First women’s rights convention in the country
+California Gold Rush | 1848 | 38.80 | -120.89 | gold rush; sutters mill; sutter's mill | James Marshall spots something shiny at Sutter’s Mill
+John Brown’s raid | 1859 | 39.32 | -77.73 | harpers ferry; harper's ferry; john brown; raid on harpers ferry | An abolitionist seizes a federal armoury to start a slave revolt
+Attack on Fort Sumter | 1861 | 32.752 | -79.875 | fort sumter; battle of fort sumter | The first shots of the Civil War
+Battle of Antietam | 1862 | 39.47 | -77.745 | antietam; sharpsburg; battle of sharpsburg | The bloodiest single day in American history
+Siege of Vicksburg | 1863 | 32.35 | -90.85 | vicksburg | Grant takes the last big Confederate stronghold on the Mississippi
+Battle of Gettysburg | 1863 | 39.81 | -77.23 | gettysburg | Three July days that turn back Lee’s invasion of the North
+Surrender at Appomattox | 1865 | 37.377 | -78.796 | appomattox; appomattox court house; lees surrender | Lee hands his army over to Grant
+Golden Spike | 1869 | 41.618 | -112.55 | transcontinental railroad; promontory summit; promontory point | Two railway crews meet and join the coasts
+Battle of the Little Bighorn | 1876 | 45.57 | -107.43 | little bighorn; custers last stand; battle of little bighorn; greasy grass | Lakota and Cheyenne warriors wipe out Custer’s command
+Wounded Knee Massacre | 1890 | 43.14 | -102.365 | wounded knee | US cavalry kill some 250 or more Lakota people
+First powered flight | 1903 | 36.02 | -75.67 | wright brothers; kitty hawk; kill devil hills; first flight; wright flyer | Two bicycle makers from Ohio stay up for 12 seconds
+San Francisco earthquake | 1906 | 37.775 | -122.42 | san francisco; great san francisco earthquake; 1906 earthquake | Shaking and three days of fire destroy most of a city
+Attack on Pearl Harbor | 1941 | 21.365 | -157.95 | pearl harbor; pearl harbour | The surprise raid that brings the US into World War II
+Trinity test | 1945 | 33.677 | -106.475 | trinity; first atomic bomb; first nuclear test; trinity nuclear test | The world’s first nuclear explosion
+Montgomery bus boycott | 1955 | 32.377 | -86.31 | montgomery; rosa parks; bus boycott | It starts when Rosa Parks refuses to give up her seat
+Little Rock Nine | 1957 | 34.737 | -92.298 | little rock; little rock crisis; central high school | Troops escort Black students into Central High School
+Assassination of John F. Kennedy | 1963 | 32.779 | -96.808 | jfk; kennedy; jfk assassination; dealey plaza; kennedy assassination; assassination of jfk | Shots are fired at the presidential motorcade in Dealey Plaza
+Selma marches | 1965 | 32.406 | -87.018 | selma; bloody sunday; selma to montgomery marches; edmund pettus bridge | Voting-rights marchers are beaten on the Edmund Pettus Bridge
+Launch of Apollo 11 | 1969 | 28.608 | -80.604 | apollo 11; moon landing; cape canaveral; kennedy space center | Three men set off for the Moon
+Three Mile Island accident | 1979 | 40.153 | -76.725 | three mile island | A reactor partly melts down in Pennsylvania
+
+[canada]
+Vikings at L’Anse aux Meadows | about 1000 | 51.595 | -55.533 | l'anse aux meadows; lanse aux meadows; vikings; vinland; norse settlement | Norse sailors build the first known European camp in the Americas
+Cartier claims Canada for France | 1534 | 48.83 | -64.48 | cartier; jacques cartier; gaspe | A cross is raised at Gaspé
+Founding of Port-Royal | 1605 | 44.71 | -65.61 | port royal; habitation at port royal | Champlain and de Mons start the first lasting French settlement in Acadia
+Founding of Quebec City | 1608 | 46.813 | -71.202 | quebec city; quebec; founding of quebec | Champlain builds a fur-trading post that becomes the capital of New France
+Founding of York Factory | 1684 | 57.003 | -92.305 | york factory | The Hudson’s Bay Company opens its main trading post on the bay
+Expulsion of the Acadians | 1755 | 45.108 | -64.31 | acadian expulsion; grand pre; expulsion; le grand derangement; great upheaval; deportation of the acadians | British soldiers at Grand-Pré begin deporting thousands of French settlers
+Siege of Louisbourg | 1758 | 45.892 | -59.985 | louisbourg; fall of louisbourg | Britain captures the great French fortress on Cape Breton
+Cook at Nootka Sound | 1778 | 49.60 | -126.62 | nootka sound; nootka; captain cook; friendly cove; yuquot | A British captain lands among the Mowachaht people on the Pacific coast
+Mackenzie reaches the Pacific | 1793 | 52.378 | -127.47 | mackenzie; alexander mackenzie; bella coola | First recorded crossing of the continent north of Mexico
+Battle of Queenston Heights | 1812 | 43.163 | -79.053 | queenston heights; queenston | General Isaac Brock dies stopping an American invasion on the Niagara River
+Battle of Seven Oaks | 1816 | 49.92 | -97.12 | seven oaks | Métis riders clash with Red River settlers over the fur trade
+Rideau Canal opens | 1832 | 45.425 | -75.697 | rideau canal; bytown | A waterway opens at Bytown, later the capital, in case the Americans attack again
+Franklin expedition is lost | 1848 | 69.8 | -98.5 | franklin; franklin expedition; erebus and terror; king william island | The crews of Erebus and Terror abandon their ships in the Arctic ice
+Fraser Canyon Gold Rush | 1858 | 49.38 | -121.44 | fraser canyon; fraser river gold rush; fraser gold rush | Thirty thousand prospectors pour into British Columbia
+Charlottetown Conference | 1864 | 46.235 | -63.126 | charlottetown | Leaders meet to talk about joining the colonies together
+Red River Rebellion | 1869 | 49.888 | -97.13 | red river resistance; red river; fort garry; louis riel | Louis Riel sets up a provisional government at Fort Garry
+March West reaches Fort Macleod | 1874 | 49.725 | -113.40 | fort macleod; march west; north west mounted police; nwmp; fort whoop up | Red-coated police arrive to stop the whisky trade
+Battle of Batoche | 1885 | 52.755 | -106.12 | batoche; north west rebellion; north west resistance | The last stand of the Métis and Louis Riel
+Last Spike | 1885 | 50.975 | -118.72 | craigellachie; canadian pacific railway; cpr; the last spike | The Canadian Pacific Railway is finished in a mountain pass
+Klondike Gold Rush | 1896 | 64.06 | -139.43 | klondike; dawson city; yukon gold rush; gold rush | A find on Bonanza Creek draws 100,000 people north
+First transatlantic radio signal | 1901 | 47.57 | -52.68 | marconi; signal hill; transatlantic wireless; first transatlantic wireless signal | Marconi hears three dots at Signal Hill
+Frank Slide | 1903 | 49.591 | -114.395 | frank; turtle mountain | Turtle Mountain collapses onto a mining town
+Halifax Explosion | 1917 | 44.669 | -63.596 | halifax | A munitions ship blows up in the harbour and kills nearly 2,000 people
+Winnipeg General Strike | 1919 | 49.899 | -97.139 | winnipeg; general strike | Thirty thousand workers walk out for six weeks
+Discovery of insulin | 1921 | 43.66 | -79.395 | insulin; banting and best; banting | Banting and Best find a treatment for diabetes
+Leduc No. 1 oil strike | 1947 | 53.32 | -113.73 | leduc; leduc no 1; leduc oil strike; alberta oil | A gusher starts the Alberta oil boom
+Expo 67 | 1967 | 45.515 | -73.533 | expo; montreal expo; montreal world's fair; expo 1967 | Fifty million visitors come to a world’s fair for the centennial
+October Crisis | 1970 | 45.503 | -73.59 | flq; flq crisis | Two kidnappings by the FLQ lead to the War Measures Act
+Oka Crisis | 1990 | 45.47 | -74.09 | oka; kanesatake | A 78-day standoff over a golf course on Mohawk land
+
+[americas]
+Building of Machu Picchu | about 1450 | -13.163 | -72.545 | machu picchu | An Inca emperor orders an estate high above the Urubamba
+Columbus reaches the Bahamas | 1492 | 24.05 | -74.53 | columbus; san salvador; columbus landing; guanahani; bahamas | A Genoese sailor thinks he has found Asia
+Fall of Tenochtitlan | 1521 | 19.433 | -99.133 | tenochtitlan; conquest of the aztecs; fall of the aztec empire; siege of tenochtitlan | Cortés and his allies take the Aztec capital
+Capture of Atahualpa | 1532 | -7.157 | -78.518 | atahualpa; cajamarca; battle of cajamarca; pizarro | Pizarro seizes the Inca emperor at Cajamarca
+Silver found at Potosí | 1545 | -19.61 | -65.75 | potosi; cerro rico | A “rich hill” starts paying for the Spanish Empire
+Founding of Jamestown | 1607 | 37.21 | -76.78 | jamestown | First permanent English settlement in North America
+Founding of Quebec City | 1608 | 46.813 | -71.202 | quebec city; quebec; founding of quebec | Champlain starts the capital of New France
+Sack of Panama | 1671 | 9.006 | -79.485 | panama; henry morgan; panama viejo | Henry Morgan’s buccaneers burn a Spanish treasure port
+Declaration of Independence | 1776 | 39.949 | -75.15 | declaration; philadelphia; us independence | Thirteen colonies break with Britain
+Haitian Revolution begins | 1791 | 19.65 | -72.32 | haitian revolution; haiti; bois caiman | Enslaved people rise up and later found a free country
+Execution of Tiradentes | 1792 | -22.907 | -43.18 | tiradentes; inconfidencia mineira | Brazil’s most famous rebel is hanged in Rio de Janeiro
+Cry of Dolores | 1810 | 21.157 | -100.934 | dolores; grito de dolores; grito; hidalgo; mexican independence | Father Hidalgo rings a church bell and calls Mexico to revolt
+Battle of Boyacá | 1819 | 5.45 | -73.43 | boyaca | Bolívar wins freedom for New Granada
+Cry of Ipiranga | 1822 | -23.586 | -46.61 | ipiranga; brazilian independence; grito do ipiranga | Prince Pedro shouts “Independence or death!”
+Battle of Ayacucho | 1824 | -13.04 | -74.13 | ayacucho | The victory that ends Spanish rule in South America
+Battle of the Alamo | 1836 | 29.426 | -98.486 | alamo; the alamo | Santa Anna’s army overruns a Texan mission
+Battle of Gettysburg | 1863 | 39.81 | -77.23 | gettysburg | The turning point of the American Civil War
+Battle of Tuyutí | 1866 | -27.2 | -58.55 | tuyuti; paraguayan war; war of the triple alliance | The bloodiest battle in South America’s history, in the War of the Triple Alliance
+Battle of Arica | 1880 | -18.48 | -70.325 | arica; war of the pacific | Chile storms a clifftop fort and Bolivia loses its coast for good
+Sinking of the USS Maine | 1898 | 23.14 | -82.34 | uss maine; maine; spanish american war | An explosion in Havana harbour sparks the Spanish–American War
+Eruption of Mount Pelée | 1902 | 14.81 | -61.17 | mount pelee; pelee; saint pierre; martinique | A volcano destroys the town of Saint-Pierre in minutes
+Panama Canal opens | 1914 | 9.08 | -79.68 | panama canal | Ships no longer have to sail around Cape Horn
+First World Cup final | 1930 | -34.894 | -56.153 | world cup; first world cup; montevideo; uruguay world cup; 1930 world cup | Uruguay beat Argentina 4–2 at home
+Perón rises to power | 1945 | -34.608 | -58.371 | peron; juan peron; evita; buenos aires; peronism | Crowds fill the Plaza de Mayo to demand a colonel’s release
+Bay of Pigs invasion | 1961 | 22.07 | -81.03 | bay of pigs; playa giron | CIA-backed exiles land in Cuba and fail
+Assassination of John F. Kennedy | 1963 | 32.779 | -96.808 | jfk; kennedy; jfk assassination; kennedy assassination | A president is shot in Dallas
+Death of Che Guevara | 1967 | -18.79 | -64.20 | che guevara; che; la higuera | A revolutionary is captured and shot in a Bolivian village
+Chilean coup | 1973 | -33.443 | -70.654 | pinochet; allende; chile coup; 1973 chilean coup; santiago coup | Jets bomb the presidential palace and Pinochet takes over
+Falklands War | 1982 | -51.70 | -57.85 | falklands; falkland islands; malvinas; stanley | Argentina and Britain fight for ten weeks over islands
+
+[europe]
+First Olympic Games | 776 BC | 37.638 | 21.63 | olympics; olympia; ancient olympics; first olympics | Greek athletes gather to honour Zeus
+Battle of Marathon | 490 BC | 38.118 | 23.978 | marathon | Athens beats the Persians, and a legend about a long run is born
+Assassination of Julius Caesar | 44 BC | 41.895 | 12.477 | julius caesar; caesar; ides of march; death of caesar | Senators strike on the Ides of March
+Battle of the Teutoburg Forest | 9 AD | 52.408 | 8.129 | teutoburg forest; teutoburg; kalkriese; varus | Germanic tribes destroy three Roman legions
+Eruption of Vesuvius | 79 AD | 40.821 | 14.426 | vesuvius; pompeii; mount vesuvius; destruction of pompeii | A volcano buries Pompeii
+Battle of Tours | 732 | 46.75 | 0.50 | tours; poitiers; battle of poitiers | Charles Martel stops an Umayyad army in France
+Coronation of Charlemagne | 800 | 50.775 | 6.084 | charlemagne; aachen; palace of charlemagne | A Frankish king who ruled from Aachen becomes emperor (he was crowned in Rome; the pin is his capital)
+Battle of Hastings | 1066 | 50.912 | 0.487 | hastings; norman conquest | William the Conqueror takes England
+Signing of Magna Carta | 1215 | 51.444 | -0.565 | magna carta; runnymede; sealing of magna carta | Barons make King John agree to limits on his power
+Black Death reaches Europe | 1347 | 38.19 | 15.56 | black death; plague; messina; bubonic plague | Ships carry a deadly disease into a Sicilian port
+Fall of Constantinople | 1453 | 41.02 | 28.93 | constantinople; istanbul; siege of constantinople | Mehmed II’s cannon end the Byzantine Empire
+Fall of Granada | 1492 | 37.176 | -3.588 | granada; reconquista; conquest of granada | The last Muslim kingdom in Spain surrenders
+Luther’s 95 Theses | 1517 | 51.866 | 12.638 | 95 theses; ninety five theses; martin luther; luther; wittenberg; reformation | A monk’s complaint about the Church starts the Reformation
+Defenestration of Prague | 1618 | 50.09 | 14.40 | prague; defenestration; thirty years war | Officials are thrown from a window and the Thirty Years’ War begins
+Siege of Vienna | 1683 | 48.22 | 16.35 | vienna; battle of vienna | Polish horsemen break the Ottoman attack
+Battle of Poltava | 1709 | 49.63 | 34.55 | poltava | Peter the Great crushes Sweden
+Lisbon earthquake | 1755 | 38.71 | -9.14 | lisbon; great lisbon earthquake | Shaking, fire and a tsunami destroy a capital on All Saints’ Day
+Storming of the Bastille | 1789 | 48.853 | 2.369 | bastille; french revolution; bastille day | A Paris crowd attacks a royal prison
+Battle of Trafalgar | 1805 | 36.29 | -6.26 | trafalgar | Nelson wins at sea and dies
+Battle of Austerlitz | 1805 | 49.13 | 16.76 | austerlitz; slavkov | Napoleon’s greatest victory, over two emperors
+Battle of Waterloo | 1815 | 50.68 | 4.412 | waterloo | Napoleon’s final defeat
+Great Famine | 1845 | 53.0 | -8.5 | irish famine; irish potato famine; potato famine; the great hunger; ireland | Potato blight kills about a million people
+Siege of Sevastopol | 1854 | 44.60 | 33.50 | sevastopol; crimean war | An 11-month fight at the heart of the Crimean War
+Assassination of Franz Ferdinand | 1914 | 43.858 | 18.429 | franz ferdinand; sarajevo; archduke franz ferdinand; archduke; gavrilo princip | A teenager’s two shots set off World War I
+Battle of the Somme | 1916 | 50.01 | 2.70 | somme | Britain loses 57,000 men in one day
+Battle of Verdun | 1916 | 49.21 | 5.42 | verdun | Ten months of slaughter for a French fortress city
+October Revolution | 1917 | 59.94 | 30.315 | russian revolution; petrograd; bolshevik revolution; winter palace; st petersburg | Lenin’s Bolsheviks storm the Winter Palace
+Bombing of Guernica | 1937 | 43.314 | -2.677 | guernica; gernika | German planes flatten a Basque town, and Picasso paints it
+Dunkirk evacuation | 1940 | 51.04 | 2.37 | dunkirk; dynamo; operation dynamo | Small boats help rescue 338,000 trapped soldiers
+Battle of Stalingrad | 1942 | 48.71 | 44.51 | stalingrad; volgograd | The Soviet city where Hitler’s army is surrounded
+Liberation of Auschwitz | 1945 | 50.035 | 19.178 | auschwitz; auschwitz birkenau; birkenau | Soviet troops open the gates of the largest Nazi death camp
+D-Day | 1944 | 49.36 | -0.88 | d day; normandy landings; normandy; omaha beach; operation overlord | 156,000 Allied troops land on the beaches of France
+Hungarian Uprising | 1956 | 47.507 | 19.045 | hungarian revolution; budapest; budapest uprising | Soviet tanks crush a revolt in a satellite state
+Chernobyl disaster | 1986 | 51.389 | 30.099 | chernobyl; chornobyl; pripyat | Reactor number four explodes
+Fall of the Berlin Wall | 1989 | 52.516 | 13.378 | berlin wall; berlin; fall of the wall | A confused press conference opens a border
+Srebrenica massacre | 1995 | 44.106 | 19.297 | srebrenica; srebrenica genocide | 8,000 Bosniak men and boys are killed in a UN “safe area”
+
+[asia]
+Code of Hammurabi | about 1750 BC | 32.54 | 44.42 | hammurabi; babylon | A king of Babylon has 282 laws carved in stone
+Enlightenment of the Buddha | about 500 BC | 24.696 | 84.991 | buddha; bodh gaya; bodhgaya; buddhism | A prince sits under a fig tree until he understands suffering
+Battle of Gaugamela | 331 BC | 36.36 | 43.25 | gaugamela; arbela; battle of arbela | Alexander the Great breaks the Persian Empire
+Terracotta Army buried | 210 BC | 34.385 | 109.278 | terracotta army; terracotta warriors; xian; qin shi huang | China’s first emperor goes to his grave with 8,000 clay soldiers
+Crucifixion of Jesus | about 30 AD | 31.778 | 35.23 | jesus; jerusalem; crucifixion; death of jesus | A preacher from Nazareth is executed by the Romans
+Muhammad’s flight to Medina | 622 | 24.468 | 39.611 | hijra; medina; hegira; muhammad; flight to medina | Year one of the Islamic calendar
+Building of Angkor Wat | about 1150 | 13.412 | 103.867 | angkor wat; angkor | A Khmer king builds the world’s largest temple
+Genghis Khan unites the Mongols | 1206 | 47.20 | 102.84 | genghis khan; mongol empire; karakorum; mongols | A chief takes a new title and starts the largest land empire ever (the pin is its later capital, Karakorum)
+Sack of Baghdad | 1258 | 33.34 | 44.40 | baghdad; siege of baghdad; fall of baghdad | Mongols destroy the Abbasid Caliphate
+Mongol fleet wrecked by the kamikaze | 1281 | 33.59 | 130.40 | kamikaze; divine wind; hakata bay; mongol invasions of japan; mongol invasion of japan | A typhoon saves Japan from Kublai Khan
+Vasco da Gama reaches India | 1498 | 11.38 | 75.72 | vasco da gama; calicut; kozhikode; kappad | The Portuguese find a sea route to the spice trade
+Death of Magellan | 1521 | 10.31 | 124.015 | magellan; mactan; battle of mactan; lapulapu | A round-the-world captain is killed by Lapulapu’s warriors
+Battle of Sekigahara | 1600 | 35.37 | 136.46 | sekigahara | Tokugawa Ieyasu wins Japan and 250 years of rule for his family
+Building of the Taj Mahal | 1632 | 27.175 | 78.042 | taj mahal; agra | Shah Jahan mourns his wife in white marble
+Battle of Plassey | 1757 | 23.80 | 88.25 | plassey; palashi | Robert Clive wins Bengal for the East India Company
+Eruption of Tambora | 1815 | -8.25 | 118.0 | tambora; mount tambora | The biggest eruption in recorded history causes a “year without a summer”
+First Opium War | 1839 | 22.82 | 113.67 | opium war; opium; humen; canton; destruction of opium at humen | A Chinese official destroys 20,000 chests of a British-traded drug
+Indian Rebellion | 1857 | 28.98 | 77.71 | sepoy mutiny; indian mutiny; meerut; indian rebellion of 1857; sepoy rebellion | Soldiers at Meerut mutiny against the East India Company
+Eruption of Krakatoa | 1883 | -6.10 | 105.42 | krakatoa; krakatau | The loudest sound ever recorded
+Battle of Tsushima | 1905 | 34.57 | 130.15 | tsushima; russo japanese war | Japan sinks a Russian fleet that sailed halfway round the world
+Tunguska event | 1908 | 60.89 | 101.89 | tunguska; tunguska explosion | Something from space flattens 80 million trees in Siberia
+Gallipoli landings | 1915 | 40.24 | 26.28 | gallipoli; anzac cove; gallipoli campaign; dardanelles | Australians and New Zealanders wade ashore at Anzac Cove
+Amritsar massacre | 1919 | 31.621 | 74.88 | amritsar; jallianwala bagh; jallianwala bagh massacre | British troops fire on a crowd in a walled garden
+Salt March ends at Dandi | 1930 | 20.885 | 72.80 | salt march; dandi; gandhi; dandi march | Gandhi picks up a handful of mud to break an unjust tax
+Nanjing Massacre | 1937 | 32.06 | 118.79 | nanjing; nanking; rape of nanking; nanking massacre | Japanese troops murder civilians in China’s captured capital
+Fall of Singapore | 1942 | 1.29 | 103.85 | singapore; battle of singapore | Britain’s largest ever surrender
+Bombing of Hiroshima | 1945 | 34.395 | 132.455 | hiroshima; atomic bombing of hiroshima | The first atomic bomb used in war
+Battle of Dien Bien Phu | 1954 | 21.386 | 103.016 | dien bien phu | Defeat in a jungle valley ends French rule in Indochina
+Incheon landings | 1950 | 37.475 | 126.62 | incheon; inchon; battle of incheon; inchon landing; korean war | MacArthur’s gamble turns the Korean War around
+Launch of Sputnik | 1957 | 45.92 | 63.342 | sputnik; sputnik 1; baikonur; space age | A beeping ball from the Kazakh steppe starts the space race
+Everest first climbed | 1953 | 27.988 | 86.925 | everest; mount everest; hillary and tenzing; first ascent of everest | Tenzing Norgay and Edmund Hillary stand on top of the world
+Fall of Saigon | 1975 | 10.777 | 106.695 | saigon; ho chi minh city; vietnam war | A tank smashes the palace gates and the Vietnam War ends
+Tiananmen Square protests | 1989 | 39.905 | 116.397 | tiananmen; tiananmen square; beijing; tiananmen square massacre | Students demanding democracy are met by tanks
+
+[africa]
+Building of the Great Pyramid | about 2560 BC | 29.979 | 31.134 | great pyramid; giza; pyramids; pyramid of giza; great pyramid of giza | Khufu orders the tallest building on Earth for the next 3,800 years
+First known peace treaty | about 1259 BC | 25.719 | 32.657 | kadesh; karnak; egyptian hittite peace treaty; treaty of kadesh; peace treaty | Ramesses II and the Hittites end their war, and the terms are cut into a temple wall at Karnak
+Tutankhamun’s tomb opened | 1922 | 25.74 | 32.601 | tutankhamun; king tut; valley of the kings; howard carter; tutankhamuns tomb | Howard Carter sees “wonderful things”
+Destruction of Carthage | 146 BC | 36.853 | 10.323 | carthage; fall of carthage; punic wars | Rome ends its wars with its great rival
+Death of Cleopatra | 30 BC | 31.20 | 29.90 | cleopatra; alexandria | Egypt’s last pharaoh dies and Rome takes over
+Kingdom of Aksum turns Christian | about 330 | 14.13 | 38.72 | aksum; axum; ezana | King Ezana converts, in the highlands of Ethiopia
+Mansa Musa builds in Timbuktu | 1327 | 16.77 | -3.01 | mansa musa; timbuktu; djinguereber | The richest man alive comes home from Mecca with an architect
+Great Zimbabwe at its peak | about 1350 | -20.27 | 30.93 | great zimbabwe | Stone walls without mortar ring a gold-trading capital
+Dias rounds the Cape of Good Hope | 1488 | -34.357 | 18.47 | dias; bartolomeu dias; cape of good hope; diaz | A Portuguese captain finds the way to the Indian Ocean
+Founding of Cape Town | 1652 | -33.925 | 18.424 | cape town; jan van riebeeck; van riebeeck | The Dutch East India Company plants a vegetable garden for its ships
+Founding of the Asante Empire | 1701 | 6.69 | -1.62 | asante; ashanti; golden stool; kumasi; asante empire; osei tutu | A golden stool is said to fall from the sky at Kumasi
+Battle of the Nile | 1798 | 31.33 | 30.10 | nile; aboukir bay; abukir bay; battle of aboukir | Nelson traps Napoleon’s fleet in Aboukir Bay
+Rosetta Stone found | 1799 | 31.40 | 30.42 | rosetta stone; rosetta; rashid | French soldiers dig up the key to hieroglyphs
+Founding of Liberia | 1822 | 6.31 | -10.80 | liberia; monrovia | Freed Black Americans settle on the West African coast
+Livingstone sees Victoria Falls | 1855 | -17.925 | 25.858 | livingstone; victoria falls; david livingstone; mosi oa tunya | A Scottish missionary reaches “the smoke that thunders”
+Suez Canal opens | 1869 | 30.58 | 32.27 | suez canal; suez; ismailia | Europe’s sea route to Asia gets 7,000 km shorter
+Battle of Isandlwana | 1879 | -28.355 | 30.65 | isandlwana; anglo zulu war | Zulu warriors destroy a British camp
+Fall of Khartoum | 1885 | 15.60 | 32.53 | khartoum; siege of khartoum; general gordon; mahdi | The Mahdi’s army kills General Gordon
+Witwatersrand Gold Rush | 1886 | -26.20 | 28.04 | witwatersrand; johannesburg; gold rush; founding of johannesburg | Prospectors create Johannesburg almost overnight
+Battle of Adwa | 1896 | 14.165 | 38.895 | adwa; adowa | Ethiopia beats Italy and stays independent
+Fashoda Incident | 1898 | 9.89 | 32.11 | fashoda; kodok | Britain and France nearly go to war over a fort on the White Nile
+Second Battle of El Alamein | 1942 | 30.835 | 28.955 | el alamein; alamein; battle of el alamein | Montgomery drives Rommel back across the desert
+Ghana’s independence | 1957 | 5.545 | -0.193 | ghana; accra; nkrumah; independence of ghana; ghana independence | Kwame Nkrumah leads the Gold Coast to freedom
+Battle of Algiers | 1957 | 36.785 | 3.06 | algiers; algerian war; casbah | Paratroopers hunt FLN bombers through the Casbah
+Sharpeville massacre | 1960 | -26.69 | 27.87 | sharpeville | Police shoot 69 people protesting South Africa’s pass laws
+Assassination of Patrice Lumumba | 1961 | -11.55 | 27.35 | lumumba; patrice lumumba; death of lumumba | Congo’s first prime minister is shot in Katanga
+Biafran War begins | 1967 | 6.45 | 7.50 | biafra; biafran war; nigerian civil war; enugu | Eastern Nigeria breaks away with Enugu as its capital
+Entebbe raid | 1976 | 0.045 | 32.443 | entebbe; operation entebbe; operation thunderbolt | Israeli commandos free hostages at a Ugandan airport
+Soweto uprising | 1976 | -26.24 | 27.90 | soweto; youth day; hector pieterson | Schoolchildren march against lessons in Afrikaans
+Release of Nelson Mandela | 1990 | -33.84 | 19.05 | mandela; nelson mandela; victor verster; mandela release | A prisoner walks free near Paarl after 27 years
+Battle of Mogadishu | 1993 | 2.05 | 45.325 | mogadishu; black hawk down | Two American helicopters are shot down in Somalia
+Rwandan genocide | 1994 | -1.95 | 30.06 | rwanda; kigali; rwanda genocide; genocide against the tutsi | In 100 days about 800,000 people are murdered
+
+[oceania]
+First people at Madjedbebe | over 50,000 years ago | -12.50 | 132.88 | madjedbebe; first australians; aboriginal arrival; arnhem land; kakadu | A rock shelter in Arnhem Land holds the oldest signs of people in Australia
+Lapita people reach Tonga | about 850 BC | -21.17 | -175.12 | lapita; tonga; nukuleka | Seafarers with decorated pottery settle Polynesia’s first home islands
+Building of Nan Madol | about 1200 | 6.845 | 158.335 | nan madol; pohnpei | A stone city rises on artificial islets off Pohnpei
+Māori settle Aotearoa | about 1300 | -41.50 | 174.05 | maori; wairau bar; settlement of new zealand; new zealand; aotearoa | Polynesian canoes reach the last large land without people (the pin is Wairau Bar)
+Magellan lands on Guam | 1521 | 13.295 | 144.66 | magellan; guam; umatac | Spain’s round-the-world fleet meets the Chamorro people
+Dutch ship Duyfken lands | 1606 | -12.65 | 141.80 | duyfken; willem janszoon; janszoon; weipa | First recorded European landing in Australia, on Cape York
+Dirk Hartog’s plate | 1616 | -25.48 | 112.97 | dirk hartog; hartog; dirk hartog island; shark bay | A Dutch captain nails up a pewter dish on Australia’s west coast
+Tasman reaches New Zealand | 1642 | -40.80 | 172.90 | tasman; abel tasman; golden bay; murderers bay | A Dutch explorer meets Māori in Golden Bay and leaves in a hurry
+Cook lands at Botany Bay | 1770 | -34.003 | 151.218 | botany bay; cook; captain cook; james cook; kurnell | Endeavour’s crew step ashore in eastern Australia
+Death of Captain Cook | 1779 | 19.481 | -155.933 | captain cook; cook; kealakekua bay; james cook; death of cook | A famous navigator is killed in Hawaii
+First Fleet arrives | 1788 | -33.859 | 151.209 | first fleet; sydney; sydney cove; founding of sydney; port jackson | Eleven ships of convicts and guards anchor at Sydney Cove
+Mutiny on the Bounty | 1789 | -20.0 | -175.0 | bounty; hms bounty; captain bligh; fletcher christian | Fletcher Christian sets Captain Bligh adrift near Tonga
+Pitcairn Island settled | 1790 | -25.066 | -130.10 | pitcairn; pitcairn island | Mutineers and Tahitians burn their ship and hide on a tiny island
+Treaty of Waitangi | 1840 | -35.265 | 174.08 | waitangi | Māori chiefs and the British Crown sign an agreement
+Myall Creek massacre | 1838 | -29.78 | 150.71 | myall creek | Settlers are hanged for killing Aboriginal people, a rare conviction
+Burke and Wills die at Cooper Creek | 1861 | -27.70 | 141.05 | burke and wills; cooper creek; coopers creek; burke; dig tree | Explorers who crossed Australia get back hours after their rescuers left
+Battle of Gate Pā | 1864 | -37.72 | 176.14 | gate pa; tauranga; pukehinahina; new zealand wars | Māori trenches defeat a far larger British force at Tauranga
+Eureka Stockade | 1854 | -37.565 | 143.885 | eureka; eureka rebellion; ballarat | Gold miners at Ballarat rebel against their licence fees
+Capture of Ned Kelly | 1880 | -36.46 | 146.23 | ned kelly; glenrowan; kelly gang | A bushranger in home-made armour is shot in the legs at Glenrowan
+Eruption of Mount Tarawera | 1886 | -38.22 | 176.51 | tarawera; mount tarawera; pink and white terraces | New Zealand’s famous Pink and White Terraces vanish overnight
+Overthrow of Queen Liliʻuokalani | 1893 | 21.307 | -157.859 | liliuokalani; queen liliuokalani; iolani palace; overthrow of the kingdom of hawaii; hawaii; honolulu | American businessmen take over a Pacific kingdom
+Kalgoorlie gold rush | 1893 | -30.75 | 121.47 | kalgoorlie; paddy hannan; gold rush | Paddy Hannan finds nuggets in the Western Australian desert
+Australia becomes a nation | 1901 | -33.893 | 151.234 | federation; australian federation; federation of australia; centennial park | Six colonies join up in Sydney’s Centennial Park
+Attack on Pearl Harbor | 1941 | 21.365 | -157.95 | pearl harbor; pearl harbour | Japan’s surprise raid on the US Pacific Fleet
+Bombing of Darwin | 1942 | -12.46 | 130.845 | darwin | The largest attack ever made on Australia
+Kokoda Track campaign | 1942 | -8.88 | 147.74 | kokoda; kokoda trail; kokoda track | Australians hold off the Japanese on a jungle path in Papua
+Battle of Guadalcanal | 1942 | -9.43 | 160.05 | guadalcanal; henderson field | Six months of fighting over an airfield in the Solomon Islands
+Battle of Midway | 1942 | 28.21 | -177.37 | midway | Four Japanese carriers are sunk in one battle
+Battle of Tarawa | 1943 | 1.42 | 172.98 | tarawa; betio | US Marines pay heavily for a tiny atoll in the Gilberts
+Castle Bravo test | 1954 | 11.70 | 165.27 | castle bravo; bikini; bikini atoll; bravo; hydrogen bomb | America’s biggest nuclear bomb goes off at Bikini Atoll
+Hawke’s Bay earthquake | 1931 | -39.49 | 176.91 | napier; hawkes bay; napier earthquake | New Zealand’s deadliest quake, after which Napier is rebuilt in Art Deco
+Melbourne Olympics | 1956 | -37.82 | 144.983 | melbourne; 1956 olympics; olympics | The first Games in the Southern Hemisphere
+Sinking of the Rainbow Warrior | 1985 | -36.843 | 174.77 | rainbow warrior; auckland; greenpeace | French agents bomb a Greenpeace ship

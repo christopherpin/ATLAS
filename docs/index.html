@@ -38,6 +38,9 @@ h1{font:700 clamp(32px,4.4vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
 .seg button{font:600 15px "Source Sans 3",sans-serif;border:0;background:none;color:var(--ink);padding:0 14px;height:42px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctx.fact{max-width:min(440px,calc(100% - 84px));font:400 15px/1.4 "Source Sans 3",sans-serif}
+.ctx.fact b{display:block;font:600 19px/1.15 "Barlow Condensed",sans-serif;margin-bottom:2px}
+.land{fill:var(--bgland)}
 .stat{font:600 28px/1 "Barlow Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stat small{display:block;font:400 13px "Source Sans 3",sans-serif;color:var(--mute);margin-top:3px}
 .play{flex:1 1 260px;display:flex;gap:8px;align-items:center}
@@ -165,6 +168,9 @@ body.kb .bar .seg,body.kb .stat small,body.kb #mend{display:none}
 body.kb .stat{font-size:20px;flex:none}
 body.kb .play{flex:1 1 auto}
 body.kb .btn{padding:0 12px}
+/* Key events in Type mode: the clue is a sentence, so it gets its own line above the answer box */
+body.clue .play{flex:1 1 100%;flex-wrap:wrap}body.clue #prompt{flex:1 1 100%;order:-1;font-size:clamp(19px,2.2vw,24px)}
+body.clue.kb .bar{flex-wrap:wrap}body.clue.kb #prompt{font-size:17px}body.clue.kb #prompt small{display:none}
 body.kb .zoom button{width:38px;height:38px}
 @media(prefers-reduced-motion:reduce){.q.t,.q.hl,.flag.t img,.flag.hl img{animation:none}.q{transition:none}}
 @media(max-width:600px){.seg button{padding:0 9px;font-size:14px}.gs{top:auto;bottom:10px;right:12px;width:auto;gap:3px}.gs li{padding:3px 10px;font-size:14px}#msgback{z-index:3}.stat{font-size:24px}.play{flex-basis:100%}.fig{height:62vh}.grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding-right:64px}}
@@ -177,6 +183,7 @@ body.kb .zoom button{width:38px;height:38px}
   <button class="ico" id="pinBtn" aria-label="Pin Drop" title="?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 5l2 7-2 7-2-7z" fill="currentColor"/></svg></button>
 </header>
 <nav class="tabs g" id="groups" aria-label="Quiz groups"></nav>
+<nav class="tabs" id="places" aria-label="Continents and countries" hidden></nav>
 <nav class="tabs" id="tabs" aria-label="Quizzes"></nav>
 <section class="bar">
   <div class="seg" role="group" aria-label="Mode">
@@ -205,7 +212,7 @@ body.kb .zoom button{width:38px;height:38px}
 <section class="roll">
   <div><h2 id="fh">Found</h2><div class="names" id="found"></div></div>
   <div id="mbox" hidden><h2>Missed</h2><div class="names m" id="missed"></div></div>
-  <p class="note">Map data: Natural Earth, world-atlas and us-atlas, geoBoundaries (Russia 2017, China 2019), RESOLVE Ecoregions 2017 (biomes), mledoze/countries, flag-icons. Russia shows its 83 subjects without Crimea and Sevastopol. Scroll or pinch to zoom; tiny places also get a dot.</p>
+  <p class="note">Map data: Natural Earth, world-atlas and us-atlas, geoBoundaries (Russia 2017, China 2019), RESOLVE Ecoregions 2017 (biomes), mledoze/countries, flag-icons. Old borders are drawn from today's provinces; before 1900 they are approximate. Russia shows its 83 subjects without Crimea and Sevastopol. Scroll or pinch to zoom; tiny places also get a dot.</p>
 </section>
 </main>
 
@@ -284,7 +291,23 @@ const QZ=[
  {k:'seas',g:'Physical',l:'Seas & oceans',kind:'phys',file:'seas',proj:nat,sec:6},
  {k:'lakes',g:'Physical',l:'Lakes',kind:'phys',file:'lakes',proj:nat,sec:7},
  {k:'deserts',g:'Physical',l:'Deserts',kind:'phys',file:'deserts',proj:nat,sec:7},
- {k:'biomes',g:'Physical',l:'Biomes',kind:'phys',file:'biomes',proj:nat,sec:15}];
+ {k:'biomes',g:'Physical',l:'Biomes',kind:'phys',file:'biomes',proj:nat,sec:15},
+ ...historyQuizzes()];
+// Historical has one more level: pick a continent or country, then its own quizzes (data from build_history.py)
+function historyQuizzes(){
+  const pacific={proj:R.Oceania.proj,ext:[110,-48,-140,24]},canada={proj:()=>d3.geoConicConformal().rotate([96,0]).parallels([49,77])},usa={proj:()=>d3.geoAlbersUsa(),plain:true,bgFile:'usa',bgObj:'states'};
+  const H=[
+    ['Africa',R.Africa,{},[['1880','africa1880','Before colonisation, 1880'],['1914','africa1914','Colonies, 1914']]],
+    ['Americas',R.Americas,{},[['1783','americas1783','Empires, 1783'],['1825','americas1825','New nations, 1825']]],
+    ['Asia',R.Asia,{},[['1700','asia1700','Empires, 1700'],['1914','asia1914','Empires, 1914']]],
+    ['Europe',R.Europe,{},[['1815','europe1815','After Napoleon, 1815'],['1914','europe1914','Eve of World War I, 1914'],['1980','europe1980','Cold War, 1980']]],
+    ['Oceania',pacific,{},[['1900','oceania1900','Colonies, 1900'],['1950','oceania1950','Territories, 1950']]],
+    ['Canada',canada,{bgFile:'canada',bgObj:'canada'},[['1867','canada1867','Confederation, 1867'],['1898','canada1898','Provinces and districts, 1898']]],
+    ['USA',usa,{},[['1775','usa1775','Colonies, 1775',{proj:conic(-77,30,46),ext:[-92,26,-66,47.5],plain:false,bgFile:null}],['growth','usa_growth','How the US grew'],['1854','usa1854','Western territories, 1854']]]];
+  return H.flatMap(([place,view,ev,olds])=>{const base={g:'Historical',place,...view},k='history-'+place.toLowerCase();
+    return[{...base,...ev,k:k+'-events',l:'Key events',full:`${place}: key events`,kind:'events',sec:14},
+      ...olds.map(([id,f,l,o])=>({...base,k:`${k}-${id}`,l,full:`${place}: ${l}`,kind:'old',file:'old_'+f,sec:8,...o}))]})}
+const PLACES_OF=[...new Set(QZ.filter(z=>z.place).map(z=>z.place))];
 const GROUPS=[...new Set(QZ.map(z=>z.g))];
 
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/\bsaint\b/g,'st').replace(/^\s*the\s+/,'').replace(/[^a-z0-9]/g,'');
@@ -298,7 +321,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fig=$('#fig'),svg=d3.select('#map'),tip=$('#tip'),msg=$('#msg'),ans=$('#ans'),grid=$('#grid');
 const cache={};
 let q=QZ[0],mode='type',items=[],bg=[],st=new Int8Array(0),els=[],aliasMap=new Map(),extra=null;
-let running=false,done=false,t0=0,limit=0,tick=null,queue=[],cur=-1,tries=0,k=1,zoom,gz,gl,tf=d3.zoomIdentity,W=0,H=0,group=GROUPS[0];
+let running=false,done=false,t0=0,limit=0,tick=null,queue=[],cur=-1,tries=0,k=1,zoom,gz,gl,tf=d3.zoomIdentity,W=0,H=0,group=GROUPS[0],place=null,fitTo=null;
 let nbPool=[],nbTarget=null,nbStats={rounds:0,perfect:0};
 
 // data/<name>.js files set window.GEO[name]; script tags work from file:// as well as a web host
@@ -325,10 +348,10 @@ const featOf=c=>byId.get(c.id)||byName.get(c.name)||null;
 
 async function load(qz){
   q=qz;stop();if(mode!==modeFor(q))setMode(modeFor(q));tip.style.display='none';showMsg('Loading maps…','');
-  group=q.g;drawTabs();
+  group=q.g;place=q.place||null;drawTabs();
   const world=await getJSON('world');ctr=await getJSON('countries');
   if(!wf.length){wf=topojson.feature(world,world.objects.countries).features;byId=new Map();for(const f of wf){const o=byId.get(f.id);if(!o||d3.geoArea(f)>d3.geoArea(o))byId.set(f.id,f)}/* Ashmore and Cartier shares Australia's id: keep the bigger one */byName=new Map(wf.map(f=>[f.properties.name,f]))}
-  bg=wf;extra=null;$('#ctx').hidden=true;
+  bg=wf;extra=null;fitTo=null;hideFact();
   const pick=c=>!q.region||c.region===q.region;
   if(q.kind==='countries'){
     items=ctr.filter(pick).map(c=>({name:c.name,aliases:[c.name,...c.aliases],feat:featOf(c),pts:[c.latlng]}));
@@ -342,6 +365,15 @@ async function load(qz){
   }else if(q.kind==='points'){
     const d=await getJSON(q.file);items=d.map(p=>({name:p.name,sub:p.sub,aliases:p.aliases,pts:[p.pt],dot:true}));
     if(q.bgFile){const t=await getJSON(q.bgFile);bg=topojson.feature(t,t.objects.states).features.filter(f=>!US_OUT.includes(f.properties.name));items.forEach(it=>it.shape=bg.find(f=>f.properties.name===it.sub))}
+  }else if(q.kind==='events'){
+    const d=await getJSON('events');
+    items=d[q.place.toLowerCase()].map(e=>({name:e.name,sub:e.when,aliases:[e.name,...e.aliases],pts:[e.pt],dot:true,note:e.clue}));
+    if(q.bgFile){fitTo=await areas(q);bg=q.plain?fitTo:wf.filter(f=>f.properties.name!==q.place).concat(fitTo)}
+  }else if(q.kind==='old'){
+    const t=await getJSON(q.file),fs=topojson.feature(t,t.objects.old).features;fs.forEach(fixWinding);
+    items=fs.map(f=>{const p=f.properties;return{name:p.name,aliases:[p.name,...p.aliases],feat:f,pts:p.pts,note:p.note}});
+    if(q.bgFile)bg=fitTo=await areas(q);
+    else{bg=[Object.assign(topojson.feature(world,world.objects.land),{plainLand:true})];if(bg[0].features)bg=bg[0].features.map(f=>Object.assign(f,{plainLand:true}));if(!q.ext)fitTo=fs}
   }else if(q.kind==='phys'){
     const d=await getJSON(q.file);d.features.forEach(fixWinding);
     items=d.features.map(f=>({name:f.properties.name,aliases:physAliases(f.properties),feat:f,line:!!q.line,ph:!q.line,color:f.properties.color,z:f.properties.z,pts:[]}));
@@ -360,6 +392,7 @@ async function load(qz){
   if(q.kind==='countries'||q.kind==='revcap'){const used=new Set(items.map(i=>i.feat));bg=wf.filter(f=>!used.has(f))}
   prepared();
 }
+const areas=async z=>{const t=await getJSON(z.bgFile);return topojson.feature(t,t.objects[z.bgObj]).features.filter(f=>!US_OUT.includes(f.properties.name))};
 function prepared(){
   aliasMap=new Map();
   items.forEach((it,i)=>new Set(it.aliases.map(norm)).forEach(a=>{if(!a)return;if(!aliasMap.has(a))aliasMap.set(a,[]);aliasMap.get(a).push(i)}));
@@ -390,16 +423,16 @@ function render(){
   if(q.ext)proj.fitExtent(pad,extentFeat(q.ext));
   else if(q.kind==='adm')proj.fitExtent(pad,{type:'FeatureCollection',features:items.map(i=>i.feat)});
   else if(q.kind==='neighbors'){proj.fitExtent([[40,60],[W-70,H-30]],{type:'FeatureCollection',features:[extra,...items.map(i=>i.feat).filter(Boolean)]})}
-  else if(q.bgFile)proj.fitExtent(pad,{type:'FeatureCollection',features:bg});
+  else if(fitTo||q.bgFile)proj.fitExtent(pad,{type:'FeatureCollection',features:fitTo||bg});
   else proj.fitExtent(pad,{type:'Sphere'});
   const path=d3.geoPath(proj);
-  const globe=!q.ext&&!q.plain&&q.kind!=='adm'&&q.kind!=='neighbors';
+  const globe=!q.ext&&!q.plain&&!q.place&&q.kind!=='adm'&&q.kind!=='neighbors';
   fig.classList.toggle('globe',globe);fig.classList.toggle('plain',!!q.plain);
   svg.interrupt().attr('viewBox',`0 0 ${W} ${H}`).selectAll('*').remove();
   gz=svg.append('g');
   if(globe)gz.append('path').attr('class','sea').attr('d',path({type:'Sphere'}));
   if(!q.plain)gz.append('path').attr('class','grat').attr('d',path(d3.geoGraticule10()));
-  const gb=gz.append('g');for(const f of bg){const d=path(f);if(d)gb.append('path').attr('class','bgl').attr('d',d)}
+  const gb=gz.append('g');for(const f of bg){const d=path(f);if(d)gb.append('path').attr('class',f.plainLand?'land':'bgl').attr('d',d)}
   if(extra){const d=path(extra);if(d)gb.append('path').attr('class','tgt').attr('d',d)}
   const gs=gz.append('g'),gd=gz.append('g');gl=svg.append('g');tf=d3.zoomIdentity;
   els=items.map(()=>[]);
@@ -422,6 +455,7 @@ function render(){
     gd.selectAll('circle').attr('r',function(){return this.dataset.r*dotGrow()/k});placeLabels()});
   svg.property('__zoom',d3.zoomIdentity).call(zoom).on('dblclick.zoom',null);k=1; // a redraw starts unzoomed
   items.forEach((_,i)=>paint(i));
+  if(running&&cur>=0&&q.kind==='events'&&seqType())flash(cur,'t');// a resize redraws the map: light the dot again
 }
 // dots grow a little as you zoom in, then stop, so they never swamp the map or the names
 const dotGrow=()=>Math.min(Math.sqrt(k),2.6);
@@ -474,7 +508,11 @@ const setSt=(i,s)=>{st[i]=s;items[i].seq=++seqN;paint(i)};
 function flash(i,c,ms){for(const e of els[i]||[])e.classList.add(c);if(ms)setTimeout(()=>{for(const e of els[i]||[])e.classList.remove(c)},ms)}
 function unflash(c){document.querySelectorAll('#fig .'+c).forEach(e=>e.classList.remove(c))}
 // Capital → country in Type mode: one capital at a time, you type its country.
-const seqType=()=>mode==='type'&&q.kind==='revcap';
+// Key events in Type mode: one lit dot and a clue at a time, you type the event.
+const seqType=()=>mode==='type'&&(q.kind==='revcap'||q.kind==='events');
+// Historical quizzes: once a place is answered or tapped, a card says what happened there or what it is today
+function fact(i){const it=items[i],c=$('#ctx');if(!it||!it.note||mode==='shape')return;c.className='ctx fact';c.innerHTML=`<b>${esc(label(it))}</b>${esc(it.note===it.name?'Still called that today':it.note)}`;c.hidden=false}
+function hideFact(){const c=$('#ctx');c.hidden=true;c.className='ctx'}
 const label=it=>it.sub?`${it.name} (${it.sub})`:it.name;
 
 function ui(){
@@ -489,10 +527,10 @@ function ui(){
   $('#go').hidden=mode==='study'||!!mar;$('#mnext').hidden=!mar;$('#mend').hidden=!mar;
   if(mar){$('#mnext').textContent=mar.i+1<mar.ks.length?(running?'Finish + next quiz':'Next quiz'):(running?'Finish marathon':'See marathon total');$('#best').textContent=`Marathon ${mar.i+1} / ${mar.ks.length}`}$('#go').textContent=running?'Give up':q.kind==='neighbors'&&done?'Next country':done?'Play again':'Start';
   ans.disabled=!running;
-  const what={capitals:'a capital',revcap:'a country',points:'a city',flags:'a country',neighbors:'a neighbour',phys:'a name'}[q.kind]||'a name';
-  ans.placeholder=running?(seqType()?'Type its country…':`Type ${what}…`):'Press Start, then type names';
-  document.body.classList.toggle('shp',shp);if(shp)shapeUI();else{$('#gs').hidden=true;$('#sug').hidden=true}
-  if(seqType()&&!running)$('#prompt').textContent=done?'Done.':'Press Start: we name a capital, you type its country.';
+  const what={capitals:'a capital',revcap:'a country',points:'a city',flags:'a country',neighbors:'a neighbour',phys:'a name',events:'an event'}[q.kind]||'a name';
+  ans.placeholder=running?(seqType()?(q.kind==='events'?'Type the event…':'Type its country…'):`Type ${what}…`):'Press Start, then type names';
+  document.body.classList.toggle('shp',shp);document.body.classList.toggle('clue',q.kind==='events'&&seqType());if(shp)shapeUI();else{$('#gs').hidden=true;$('#sug').hidden=true}
+  if(seqType()&&!running)$('#prompt').textContent=done?'Done.':q.kind==='events'?'Press Start: we light up a place and give a clue, you type the event.':'Press Start: we name a capital, you type its country.';
   if(mode==='find'&&!running)$('#prompt').textContent=done?'Done.':q.kind==='flags'?'Press Start: we name it, you click the flag.':'Press Start: we name it, you click it.';
   $('#fh').textContent=mode==='find'?'Found first try or late':'Found';
   fillNames('#found',items.map((_,i)=>i).filter(i=>st[i]===1||st[i]===3));
@@ -505,6 +543,7 @@ function fillNames(sel,list){const el=$(sel);el.innerHTML='';for(const i of list
 let hlT=0;
 function showPlace(i){if(mode==='shape'){if(!running&&items[i]){shI=i;shG=[];shOver=true;hideMsg();renderShape();shapeUI();fig.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
   if(!items[i]||!els[i]||!els[i].length)return;
+  fact(i);
   unflash('hl');clearTimeout(hlT);
   const r=fig.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)fig.scrollIntoView({behavior:'smooth',block:r.height>innerHeight?'start':'center'});
   if(q.kind==='flags'){els[i][0].scrollIntoView({behavior:'smooth',block:'nearest'})}else flyTo(i);
@@ -515,7 +554,7 @@ const limitFor=()=>Math.max(q.min||180,Math.ceil(items.length*q.sec/30)*30);
 
 function start(){
   if(q.kind==='neighbors'&&done){newRound(true);return}
-  st=new Int8Array(items.length);items.forEach((it,i)=>{it.seq=0;paint(i)});unflash('t');hideMsg();
+  st=new Int8Array(items.length);items.forEach((it,i)=>{it.seq=0;paint(i)});unflash('t');hideMsg();if(q.place)hideFact();
   running=true;done=false;t0=performance.now();limit=limitFor();
   clearInterval(tick);tick=setInterval(clock,250);
   if(mode==='type'){ans.disabled=false;ans.value='';if(seqType()){queue=shuffle(items.map((_,i)=>i));next()}ui();ans.focus()}
@@ -534,34 +573,35 @@ function finish(timeUp){
   unflash('t');
   const n=shp?queue.length:items.length,good=st.reduce((a,s)=>a+(s===1),0),late=st.reduce((a,s)=>a+(s===3),0);
   const prev=bestOf(q.k,logMode());
-  const quizName=q.kind==='neighbors'?`Neighbours of ${nbTarget.name}`:q.l;
+  const quizName=q.kind==='neighbors'?`Neighbours of ${nbTarget.name}`:q.full||q.l;
   const rec={q:q.k,qn:quizName,mode:logMode(),n,good,late,secs,at:Date.now(),missed:items.filter((_,i)=>st[i]===2).map(label)};
   logPlay(rec);marRecord(rec);
   let note='';
   if(q.kind==='neighbors'){nbStats.rounds++;if(good===n)nbStats.perfect++}
   else if(!prev||good/n>prev.good/prev.n)note='New best. ';
-  if(mar)note+=mar.i+1<mar.ks.length?`Press Next quiz for ${(QZ.find(z=>z.k===mar.ks[mar.i+1])||{}).l}. `:'Press Next quiz to see your marathon total. ';
+  if(mar)note+=mar.i+1<mar.ks.length?`Press Next quiz for ${qLabel({q:mar.ks[mar.i+1]})}. `:'Press Next quiz to see your marathon total. ';
   showMsg(`${good} / ${n}`,(timeUp?'Time is up. ':'')+(mode==='find'&&late?`${late} more found after a miss. `:'')+note+(shp?shapeSummary():good<n?'Missed ones are in coral; close this and hover or tap them to learn the names.':'Perfect.'),true);
   ui();
 }
 function next(){
   unflash('t');cur=queue.find(i=>!st[i]);tries=0;
   if(cur===undefined){finish();return}
-  const it=items[cur];$('#prompt').innerHTML='';$('#prompt').append(document.createTextNode(it.prompt||it.name));
-  const sm=document.createElement('small');sm.textContent=`${queue.filter(i=>!st[i]).length} left · `+(seqType()?'type its country':`click it ${q.kind==='flags'?'in the grid':'on the map'}`);$('#prompt').append(sm);
+  const it=items[cur],ev=q.kind==='events';$('#prompt').innerHTML='';$('#prompt').append(document.createTextNode(!ev?it.prompt||it.name:seqType()?`${it.sub}: ${it.note}`:label(it)));
+  const sm=document.createElement('small');sm.textContent=`${queue.filter(i=>!st[i]).length} left · `+(seqType()?(ev?'type the event at the lit dot':'type its country'):`click it ${q.kind==='flags'?'in the grid':'on the map'}`);$('#prompt').append(sm);
+  if(ev&&seqType()){flash(cur,'t');kbLayout()}
 }
 function pick(i){
-  if(mode==='study'||done&&!running&&st[i]){showTip(i);return}
+  if(mode==='study'||done&&!running&&st[i]){showTip(i);fact(i);return}
   if(mode!=='find'||!running||cur<0)return;
-  if(i===cur){setSt(cur,tries?3:1);ui();next();return}
+  if(i===cur){fact(cur);setSt(cur,tries?3:1);ui();next();return}
   flash(i,'x',700);showTip(i,"That's ");
-  if(++tries>=3){setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>{if(running)next()},1300)}
+  if(++tries>=3){fact(cur);setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>{if(running)next()},1300)}
 }
 
 /* ---------- guess shape: a silhouette, six guesses, each miss says how far off and which way ---------- */
 const TRIES=6,EARTH=6371;
 let pref='type',shI=-1,shG=[],shOver=false,shSolved=[],shSel=0,shList=[],shMax=0;
-const canShape=z=>['countries','capitals','adm'].includes(z.kind)||z.kind==='phys'&&z.k!=='biomes'||!!z.bgFile;
+const canShape=z=>['countries','capitals','adm'].includes(z.kind)||z.kind==='old'||z.kind==='phys'&&z.k!=='biomes'||z.kind==='points'&&!!z.bgFile;
 const shapeOf=it=>it.name==='Southern Ocean'?null:it.shape||it.feat;// a ring around the pole has no outline to guess
 const shPool=()=>items.map((_,i)=>i).filter(i=>shapeOf(items[i]));
 const shAll=()=>$('#slen').value==='all';
@@ -569,7 +609,7 @@ const shCount=()=>{const n=shPool().length;return shAll()?n:Math.min(10,n)};
 const logMode=()=>mode==='shape'&&shAll()?'shape-all':mode;
 function shReset(){shI=-1;shG=[];shOver=false;shSolved=[];shMax=0;ans.value='';$('#sug').hidden=true}
 // drop far-off islands (French Guiana, Hawaii, Svalbard) so the mainland fills the frame; true archipelagos keep every island
-function trimShape(f){const g=f.geometry;if(g.type!=='MultiPolygon'||!['countries','capitals','adm','points'].includes(q.kind))return f;
+function trimShape(f){const g=f.geometry;if(g.type!=='MultiPolygon'||!['countries','capitals','adm','points','old'].includes(q.kind))return f;
   const ps=g.coordinates.map(c=>{const p={type:'Polygon',coordinates:c};return{c,a:d3.geoArea(p),pts:c[0]}}).sort((a,b)=>b.a-a.a);
   const total=ps.reduce((s,p)=>s+p.a,0),keep=[ps[0]],rest=ps.slice(1),thin=a=>a.filter((_,i)=>i%Math.ceil(a.length/60)===0);
   for(const p of ps)p.t=thin(p.pts);
@@ -607,9 +647,9 @@ function guess(i){
   shG.push({i,km:Math.round(d*EARTH),dir:heading(a,b),p:i===shI?100:Math.min(99,Math.round(100*(1-d/shMax)))});
   if(i===shI)shapeEnd(1);else if(shG.length>=TRIES)shapeEnd(2);else{ans.value='';suggest();ui()}}
 function shapeUI(){
-  const ctx=$('#ctx'),g=$('#gs'),what=q.kind==='capitals'||q.kind==='points'?'capital':'name';ctx.hidden=false;
+  const ctx=$('#ctx'),g=$('#gs'),what=q.kind==='capitals'||q.kind==='points'?'capital':'name';ctx.className='ctx';ctx.hidden=false;
   if(running){const at=queue.filter(i=>st[i]).length+(shOver?0:1);
-    ctx.textContent=shOver?`${st[shI]===1?'Yes':'It was'}: ${label(items[shI])}`:`Shape ${at} of ${queue.length} · guess ${shG.length+1} of ${TRIES}`;
+    ctx.textContent=shOver?`${st[shI]===1?'Yes':'It was'}: ${label(items[shI])}${items[shI].note?'. '+items[shI].note:''}`:`Shape ${at} of ${queue.length} · guess ${shG.length+1} of ${TRIES}`;
     ans.placeholder=shOver?'Press Enter for the next shape':what==='capital'?'Type its capital…':'Type its name…'}
   else{ctx.textContent=shI>=0?label(items[shI]):`Press Start, then guess the ${what} from the shape`;ans.placeholder='Press Start, then guess'}
   g.hidden=!shG.length;
@@ -644,15 +684,20 @@ fig.addEventListener('mousemove',e=>{const i=hitOf(e);
   const f=fig.getBoundingClientRect();tip.textContent=capOnly?items[i].sub:label(items[i]);tip.style.display='block';tip.style.left=(e.clientX-f.left)+'px';tip.style.top=(e.clientY-f.top)+'px'});
 fig.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')tip.style.display='none'});
 
-ans.addEventListener('input',()=>{
+// "Ottoman" is accepted for "Ottoman Empire": in Historical, wait a moment (or for Enter) if a longer answer could still be coming
+let ansT=0;
+const couldGoOn=v=>v&&[...aliasMap].some(([a,l])=>a.length>v.length&&a.startsWith(v)&&(seqType()?l.includes(cur):l.some(i=>!st[i])));
+ans.addEventListener('input',()=>{clearTimeout(ansT);if(q.place&&couldGoOn(norm(ans.value)))ansT=setTimeout(answer,900);else answer()});
+ans.addEventListener('keydown',e=>{if(e.key==='Enter'&&mode==='type'&&!e.isComposing){clearTimeout(ansT);answer()}});
+function answer(){
   if(!running||mode!=='type')return;
   if(seqType()){if(cur<0||st[cur]||!(aliasMap.get(norm(ans.value))||[]).includes(cur))return;
     const h=cur;setSt(h,1);ans.value='';ans.classList.add('ok');setTimeout(()=>ans.classList.remove('ok'),300);
-    next();flash(h,'t',1200);kbShow(h);ui();return}
+    fact(h);next();if(q.kind==='events'){if(running)kbShow(cur)}else{flash(h,'t',1200);kbShow(h)}ui();return}
   const hit=(aliasMap.get(norm(ans.value))||[]).find(i=>!st[i]);
-  if(hit===undefined)return;setSt(hit,1);ans.value='';ans.classList.add('ok');setTimeout(()=>ans.classList.remove('ok'),300);
+  if(hit===undefined)return;fact(hit);setSt(hit,1);ans.value='';ans.classList.add('ok');setTimeout(()=>ans.classList.remove('ok'),300);
   kbShow(hit);ui();if(st.every(s=>s))finish();
-});
+}
 // Phone typing mode: on touch screens, while the answer box has focus, pin a compact bar just above the
 // on-screen keyboard and fit the map into the space left above it; a guessed place that is off-screen or tiny gets flown to.
 var touchUI=matchMedia('(hover:none) and (pointer:coarse)'),vv=window.visualViewport,bar=$('.bar'),kbOn=false,kbScroll=0;
@@ -676,15 +721,17 @@ if(vv){vv.addEventListener('resize',kbLayout);vv.addEventListener('scroll',kbLay
 for(const el of [bar,fig])el.addEventListener('mousedown',e=>{if(kbOn&&e.target.closest('button'))e.preventDefault()});
 fig.addEventListener('touchstart',e=>{if(kbOn&&!e.target.closest('button'))e.preventDefault()},{capture:true,passive:false});
 $('#go').addEventListener('click',()=>running?finish():start());
-$('#skip').addEventListener('click',()=>{if(mode==='shape'){if(shOver)shapeNext();else shapeEnd(2);ans.focus();return}if(cur<0)return;setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>running&&next(),1100);if(seqType())ans.focus()});
+$('#skip').addEventListener('click',()=>{if(mode==='shape'){if(shOver)shapeNext();else shapeEnd(2);ans.focus();return}if(cur<0)return;fact(cur);setSt(cur,2);flash(cur,'t');cur=-1;ui();setTimeout(()=>running&&next(),1100);if(seqType())ans.focus()});
 // some quizzes have no single outline to guess, so Guess shape falls back to Type there and comes back on the next quiz that has one
-function modeFor(z){return pref==='shape'&&!canShape(z)?'type':pref}
+// event quizzes are about where things happened, so they open in Find on map and keep their own choice of mode
+let evPref='find';
+function modeFor(z){const p=z.kind==='events'?evPref:pref;return p==='shape'&&!canShape(z)?'type':p}
 function setMode(m){const swap=(m==='shape')!==(mode==='shape');
   stop();mode=m;done=false;st=new Int8Array(items.length);unflash('t');shReset();
   document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));return swap}
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{
-  pref=b.dataset.m;if(pref!=='shape'&&q.kind!=='neighbors')$('#ctx').hidden=true;
-  if(setMode(pref)||mode==='shape')render();else items.forEach((_,i)=>paint(i));hideMsg();ui()}));
+  const m=b.dataset.m;if(q.kind==='events')evPref=m;else pref=m;if(m!=='shape'&&q.kind!=='neighbors')hideFact();
+  if(setMode(m)||mode==='shape')render();else items.forEach((_,i)=>paint(i));hideMsg();ui()}));
 $('#zin').addEventListener('click',()=>svg.transition().call(zoom.scaleBy,1.8));
 $('#zout').addEventListener('click',()=>svg.transition().call(zoom.scaleBy,1/1.8));
 $('#zre').addEventListener('click',()=>svg.transition().call(zoom.transform,d3.zoomIdentity));
@@ -697,24 +744,28 @@ $('#msgback').addEventListener('click',()=>{msg.hidden=false;$('#msgback').hidde
 function drawTabs(){
   const gEl=$('#groups');gEl.innerHTML='';
   for(const g of GROUPS){const b=document.createElement('button');b.className='gbtn';b.textContent=g;b.setAttribute('aria-pressed',g===group);
-    b.addEventListener('click',()=>{group=g;drawTabs()});gEl.append(b)}
-  const mb=document.createElement('button');mb.className='chip mchip';mb.textContent=`Marathon: ${group}`;mb.title=`Play every ${group} quiz back to back`;
-  mb.addEventListener('click',()=>startMarathon(group));gEl.append(mb);
-  const t=$('#tabs');t.innerHTML='';
-  for(const z of QZ.filter(z=>z.g===group)){const c=document.createElement('button');c.className='chip';c.textContent=z.l;c.setAttribute('aria-pressed',z===q);
+    b.addEventListener('click',()=>{group=g;place=q.g===g&&q.place||null;drawTabs()});gEl.append(b)}
+  const hist=group==='Historical',mName=place?`${group}, ${place}`:group,pEl=$('#places');
+  const mb=document.createElement('button');mb.className='chip mchip';mb.textContent=`Marathon: ${mName}`;mb.title=`Play every ${mName} quiz back to back`;
+  mb.addEventListener('click',()=>startMarathon(group,place));gEl.append(mb);
+  pEl.hidden=!hist;pEl.innerHTML='';
+  if(hist)for(const p of PLACES_OF){const c=document.createElement('button');c.className='chip';c.textContent=p;c.setAttribute('aria-pressed',p===place);
+    c.addEventListener('click',()=>{place=p;drawTabs()});pEl.append(c)}
+  const t=$('#tabs');t.innerHTML='';t.hidden=hist&&!place;
+  for(const z of QZ.filter(z=>z.g===group&&(!hist||z.place===place))){const c=document.createElement('button');c.className='chip';c.textContent=z.l;c.setAttribute('aria-pressed',z===q);
     c.addEventListener('click',()=>{if(location.hash!=='#'+z.k)location.hash=z.k;else load(z).catch(err)});t.append(c)}
 }
 
 /* ---------- marathon: every quiz in a section, back to back ---------- */
 let mar=null;
-function startMarathon(g){
+function startMarathon(g,p){
   if(mode==='study')document.querySelector('[data-m=type]').click();
-  pref=mode;mar={g,ks:QZ.filter(z=>z.g===g&&(mode!=='shape'||canShape(z))).map(z=>z.k),i:0,res:[],t0:Date.now()};
+  pref=evPref=mode;mar={g:p?`${g}, ${p}`:g,ks:QZ.filter(z=>z.g===g&&(!p||z.place===p)&&(mode!=='shape'||canShape(z))).map(z=>z.k),i:0,res:[],t0:Date.now()};
   if(location.hash==='#'+mar.ks[0])load(QZ.find(z=>z.k===mar.ks[0])).then(marAuto).catch(err);else location.hash=mar.ks[0];
 }
 function marAuto(){if(mar&&mar.ks[mar.i]===q.k&&!running&&!done)start();ui()}
 function marRecord(r){if(mar&&mar.ks[mar.i]===q.k&&mar.res.length===mar.i)mar.res.push(r)}
-function marNext(){if(!mar)return;if(running)finish();if(mar.res.length===mar.i)mar.res.push({qn:q.l,n:items.length,good:0,late:0,secs:0,missed:[]});
+function marNext(){if(!mar)return;if(running)finish();if(mar.res.length===mar.i)mar.res.push({qn:q.full||q.l,n:items.length,good:0,late:0,secs:0,missed:[]});
   mar.i++;if(mar.i<mar.ks.length){location.hash=mar.ks[mar.i];return}
   const R=mar.res,n=R.reduce((a,r)=>a+r.n,0),good=R.reduce((a,r)=>a+r.good,0),late=R.reduce((a,r)=>a+(r.late||0),0),secs=R.reduce((a,r)=>a+(r.secs||0),0);
   logPlay({q:'marathon-'+mar.g.toLowerCase().replace(/[^a-z]+/g,'-'),qn:`Marathon: ${mar.g}`,mode:logMode(),n,good,late,secs,at:Date.now(),missed:[]});
@@ -729,7 +780,7 @@ const LOG='atlas:log';
 const getLog=()=>store.get(LOG)||[];
 function logPlay(r){const l=getLog();l.push(r);if(l.length>3000)l.splice(0,l.length-3000);store.set(LOG,l)}
 function bestOf(qk,m){let b=null;for(const r of getLog())if(r.q===qk&&r.mode===m&&(!b||r.good/r.n>b.good/b.n))b=r;return b}
-const qLabel=r=>(QZ.find(z=>z.k===r.q)||{l:r.qn||r.q}).l;
+const qLabel=r=>{const z=QZ.find(z=>z.k===r.q);return z?z.full||z.l:r.qn||r.q};
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 function streak(days){let s=0;const d=new Date();for(;;){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(days.has(k)){s++;d.setDate(d.getDate()-1)}else if(s===0&&k===today()){d.setDate(d.getDate()-1)}else break}return s}
 function dayOf(ts){const d=new Date(ts);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
