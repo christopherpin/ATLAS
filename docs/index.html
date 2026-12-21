@@ -70,7 +70,7 @@ path.q:hover{fill:light-dark(#dbe8f1,#7d9bb0)}
 .q.ln.f{stroke:var(--gold);stroke-width:3.4}.q.ln.m{stroke:var(--coral);stroke-width:3.4}.q.ln.l{stroke:var(--amber);stroke-width:3.4}.q.ln.x{stroke:var(--coral)}
 .hit,.hit:hover,.hit.f,.hit.m,.hit.l,.hit.x,.hit.t,.hit.hl{fill:none;stroke:transparent;stroke-width:12;animation:none}
 @keyframes pulse{50%{stroke-width:6}}
-.lab{font:600 11px "Source Sans 3",sans-serif;fill:light-dark(#0b1b26,#fff);paint-order:stroke;stroke:light-dark(#fff,#0b1b26);stroke-width:3px;pointer-events:none}
+.lab{font:600 13px "Source Sans 3",sans-serif;fill:light-dark(#0b1b26,#fff);paint-order:stroke;stroke:light-dark(#fff,#0b1b26);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:600 14px "Source Sans 3",sans-serif;padding:5px 10px;border-radius:6px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));display:none;z-index:4}
 .ctx{position:absolute;left:12px;top:12px;z-index:2;background:var(--panel);color:var(--ink);font:600 18px/1.2 "Barlow Condensed",sans-serif;padding:8px 12px;border-radius:10px}
 .ctx[hidden]{display:none}
@@ -298,7 +298,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fig=$('#fig'),svg=d3.select('#map'),tip=$('#tip'),msg=$('#msg'),ans=$('#ans'),grid=$('#grid');
 const cache={};
 let q=QZ[0],mode='type',items=[],bg=[],st=new Int8Array(0),els=[],aliasMap=new Map(),extra=null;
-let running=false,done=false,t0=0,limit=0,tick=null,queue=[],cur=-1,tries=0,k=1,zoom,gz,W=0,H=0,group=GROUPS[0];
+let running=false,done=false,t0=0,limit=0,tick=null,queue=[],cur=-1,tries=0,k=1,zoom,gz,gl,tf=d3.zoomIdentity,W=0,H=0,group=GROUPS[0];
 let nbPool=[],nbTarget=null,nbStats={rounds:0,perfect:0};
 
 // data/<name>.js files set window.GEO[name]; script tags work from file:// as well as a web host
@@ -333,7 +333,8 @@ async function load(qz){
   if(q.kind==='countries'){
     items=ctr.filter(pick).map(c=>({name:c.name,aliases:[c.name,...c.aliases],feat:featOf(c),pts:[c.latlng]}));
   }else if(q.kind==='capitals'){
-    items=ctr.filter(c=>c.capital.length&&pick(c)).map(c=>({name:c.capital[0],sub:c.name,aliases:c.capAliases,pts:c.capPts,dot:true,shape:featOf(c)}));
+    // a country with several capitals (South Africa) gets one answer and one dot per capital, but only one shape to guess
+    items=ctr.filter(pick).flatMap(c=>c.capital.map((n,j)=>({name:n,sub:c.name,aliases:c.capital.length>1?[n]:c.capAliases,pts:[c.capPts[j]],dot:true,shape:j?null:featOf(c)})));
   }else if(q.kind==='revcap'){
     items=ctr.filter(c=>c.capital.length).map(c=>({name:c.name,sub:c.capital[0],prompt:c.capital[0],aliases:[c.name,...c.aliases],feat:featOf(c),pts:c.capPts,capLab:c.capital[0]}));
   }else if(q.kind==='flags'){
@@ -400,11 +401,11 @@ function render(){
   if(!q.plain)gz.append('path').attr('class','grat').attr('d',path(d3.geoGraticule10()));
   const gb=gz.append('g');for(const f of bg){const d=path(f);if(d)gb.append('path').attr('class','bgl').attr('d',d)}
   if(extra){const d=path(extra);if(d)gb.append('path').attr('class','tgt').attr('d',d)}
-  const gs=gz.append('g'),gd=gz.append('g'),gl=gz.append('g');
+  const gs=gz.append('g'),gd=gz.append('g');gl=svg.append('g');tf=d3.zoomIdentity;
   els=items.map(()=>[]);
   const order=items.map((_,i)=>i);if(q.kind==='phys')order.sort((a,b)=>(items[b].z||0)-(items[a].z||0));
   for(const i of order){const it=items[i];
-    let tiny=it.dot||(!it.feat&&it.pts.length);it.lab=null;let labxy=null;
+    let tiny=it.dot||(!it.feat&&it.pts.length);it.lab=null;it.side=0;let labxy=null;
     if(it.feat){const d=path(it.feat);
       if(d){const cls='q'+(it.line?' ln':'')+(it.ph?' ph':'');
         els[i].push(gs.append('path').attr('class',cls).attr('d',d).attr('data-i',i).node());
@@ -415,13 +416,46 @@ function render(){
       const r=it.dot?3.2:it.capLab?2.4:4.5;
       els[i].push(gd.append('circle').attr('class','q').attr('cx',xy[0]).attr('cy',xy[1]).attr('r',r).attr('data-r',r).attr('data-i',i).node());
       if(!labxy)labxy=xy}
-    if((it.dot||it.capLab)&&labxy)it.lab=gl.append('text').attr('class','lab').attr('x',labxy[0]+5).attr('y',labxy[1]+4).attr('display',it.capLab?'inline':'none').text(it.capLab||it.name).node();
+    if((it.dot||it.capLab)&&labxy){it.lab=gl.append('text').attr('class','lab').attr('display','none').text(it.capLab||it.name).node();it.labxy=labxy;it.labw=0}
   }
-  zoom=d3.zoom().scaleExtent([1,60]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{gz.attr('transform',e.transform);k=e.transform.k;
-    gd.selectAll('circle').attr('r',function(){return this.dataset.r/Math.sqrt(k)});gl.selectAll('text').style('font-size',(11/k)+'px').attr('dx',4/k-4);if(q.kind==='revcap')gl.attr('display',k>=3?null:'none')});
-  svg.call(zoom).on('dblclick.zoom',null);k=1;if(q.kind==='revcap')gl.attr('display','none');
+  zoom=d3.zoom().scaleExtent([1,60]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{gz.attr('transform',e.transform);k=e.transform.k;tf=e.transform;
+    gd.selectAll('circle').attr('r',function(){return this.dataset.r*dotGrow()/k});placeLabels()});
+  svg.property('__zoom',d3.zoomIdentity).call(zoom).on('dblclick.zoom',null);k=1; // a redraw starts unzoomed
   items.forEach((_,i)=>paint(i));
 }
+// dots grow a little as you zoom in, then stop, so they never swamp the map or the names
+const dotGrow=()=>Math.min(Math.sqrt(k),2.6);
+// Place names are drawn in screen pixels on top of the map, so they stay the same size at every zoom.
+// Each one takes the first free spot around its dot; a name with no free spot stays hidden until you zoom in
+// (hovering its dot still shows it). The latest answer goes first and is always shown.
+let labQ=0;
+const measure=document.createElement('canvas').getContext('2d');
+const queueLabels=()=>{if(!labQ)labQ=requestAnimationFrame(()=>{labQ=0;placeLabels()})};
+function placeLabels(){
+  if(!gl||q.kind==='flags'||mode==='shape')return;
+  const g=dotGrow(),dots=[],show=[],used=[];
+  items.forEach((it,i)=>{if(!it.lab)return;
+    const x=tf.applyX(it.labxy[0]),y=tf.applyY(it.labxy[1]),on=x>-20&&y>-20&&x<W+20&&y<H+20,r=(it.capLab?2.4:3.2)*g+1;
+    if(on)dots.push({i,x,y,r});
+    if(on&&(it.capLab?k>=3:st[i]||mode==='study'))show.push({i,it,x,y,r});else it.lab.setAttribute('display','none')});
+  show.sort((a,b)=>(b.it.seq||0)-(a.it.seq||0)||a.i-b.i);
+  const newest=running&&show.length&&show[0].it.seq?show[0]:null;
+  const hits=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1];
+  for(const s of show){const{it,x,y,r}=s;
+    if(!it.labw){measure.font='600 13px "Source Sans 3",sans-serif';it.labw=measure.measureText(it.lab.textContent).width}
+    const w=it.labw,d=r+3,c=d*.7;
+    // left edge and baseline for: right, left, above, below, then the four corners
+    const spots=[[x+d,y+4],[x-d-w,y+4],[x-w/2,y-d-2],[x-w/2,y+d+10],[x+c,y-c],[x+c,y+c+9],[x-c-w,y-c],[x-c-w,y+c+9]];
+    let best=-1,bestN=Infinity;
+    for(const j of [it.side,0,1,2,3,4,5,6,7]){const[lx,ly]=spots[j],b=[lx-2,ly-11,lx+w+2,ly+4];
+      if(used.some(o=>hits(b,o)))continue;
+      const n=dots.reduce((a,o)=>a+(o.i!==s.i&&hits(b,[o.x-o.r,o.y-o.r,o.x+o.r,o.y+o.r])),0);
+      if(n<bestN){best=j;bestN=n}if(!n)break}
+    if(best<0||(bestN&&s!==newest)){it.lab.setAttribute('display','none');continue}
+    const[lx,ly]=spots[best];it.side=best;used.push([lx-2,ly-11,lx+w+2,ly+4]);
+    it.lab.setAttribute('x',lx.toFixed(1));it.lab.setAttribute('y',ly.toFixed(1));it.lab.setAttribute('display','inline')}
+}
+if(document.fonts)document.fonts.ready.then(()=>{items.forEach(it=>it.labw=0);queueLabels()});
 function renderFlags(){
   grid.innerHTML='';els=items.map(()=>[]);
   items.forEach((it,i)=>{const b=document.createElement('button');b.className='flag';b.dataset.i=i;
@@ -433,9 +467,10 @@ function renderFlags(){
 function paint(i){const s=st[i],it=items[i];
   for(const e of els[i]||[]){e.classList.toggle('f',s===1);e.classList.toggle('m',s===2);e.classList.toggle('l',s===3);
     if(it.color&&e.tagName==='path'&&!e.classList.contains('hit'))e.style.fill=(s===1||s===3||mode==='study')?it.color:''}
-  if(it.lab&&!it.capLab)it.lab.setAttribute('display',s||mode==='study'?'inline':'none');
+  if(it.lab)queueLabels();
   if(it.cap)it.cap.textContent=s||mode==='study'?it.name:''}
-const setSt=(i,s)=>{st[i]=s;paint(i)};
+let seqN=0;
+const setSt=(i,s)=>{st[i]=s;items[i].seq=++seqN;paint(i)};
 function flash(i,c,ms){for(const e of els[i]||[])e.classList.add(c);if(ms)setTimeout(()=>{for(const e of els[i]||[])e.classList.remove(c)},ms)}
 function unflash(c){document.querySelectorAll('#fig .'+c).forEach(e=>e.classList.remove(c))}
 // Capital → country in Type mode: one capital at a time, you type its country.
@@ -480,7 +515,7 @@ const limitFor=()=>Math.max(q.min||180,Math.ceil(items.length*q.sec/30)*30);
 
 function start(){
   if(q.kind==='neighbors'&&done){newRound(true);return}
-  st=new Int8Array(items.length);items.forEach((_,i)=>paint(i));unflash('t');hideMsg();
+  st=new Int8Array(items.length);items.forEach((it,i)=>{it.seq=0;paint(i)});unflash('t');hideMsg();
   running=true;done=false;t0=performance.now();limit=limitFor();
   clearInterval(tick);tick=setInterval(clock,250);
   if(mode==='type'){ans.disabled=false;ans.value='';if(seqType()){queue=shuffle(items.map((_,i)=>i));next()}ui();ans.focus()}
@@ -565,6 +600,7 @@ function shapeEnd(s){shOver=true;if(s===1)shSolved.push(shG.length);setSt(shI,s)
 function heading(a,b){const r=Math.PI/180,m=y=>Math.log(Math.tan(Math.PI/4+Math.max(-89,Math.min(89,y))*r/2));let dx=(b[0]-a[0])*r;
   if(dx>Math.PI)dx-=2*Math.PI;if(dx<-Math.PI)dx+=2*Math.PI;return(Math.atan2(dx,m(b[1])-m(a[1]))/r+360)%360}
 function guess(i){
+  if(q.kind==='capitals'&&shI>=0&&items[i].sub===items[shI].sub)i=shI;// any of a country's capitals is right for its shape
   if(!running||shOver||shI<0||shG.some(g=>g.i===i))return;
   if(!shMax){const P=items.map(spot);for(const a of P)for(const b of P)shMax=Math.max(shMax,d3.geoDistance(a,b))}
   const a=spot(items[i]),b=spot(items[shI]),d=d3.geoDistance(a,b);
