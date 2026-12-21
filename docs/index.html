@@ -129,7 +129,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pstat{font:600 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pstat small{display:block;font:400 13px "Source Sans 3",sans-serif;color:#8fb0c6;margin-top:3px}
 #pfig{background:radial-gradient(circle at 50% 45%,#13283a,#0b1622 70%);height:clamp(380px,68vh,820px)}
-#pcan{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#pgl,#pcan{position:absolute;inset:0;width:100%;height:100%}#pcan{cursor:grab;touch-action:none}
 #pcan.drag{cursor:grabbing}
 #pfig .zoom button{background:#13283a;color:#e9f1f6;border-color:#2c4a63}
 #pfig .reopen{background:#13283a;color:#e9f1f6;border-color:#2c4a63}
@@ -234,7 +234,7 @@ body.kb .zoom button{width:38px;height:38px}
     <button class="btn" id="plock" disabled>Lock in</button><button class="btn" id="pnext" hidden>Next</button>
   </section>
   <div class="fig" id="pfig">
-    <canvas id="pcan" aria-label="Globe: drag to spin, tap to drop a pin"></canvas>
+    <canvas id="pgl" aria-hidden="true"></canvas><canvas id="pcan" aria-label="Globe: drag to spin, pinch or scroll to zoom, tap to drop a pin"></canvas>
     <div class="zoom"><button id="pzin" aria-label="Zoom in">+</button><button id="pzout" aria-label="Zoom out">−</button><button id="pzre" aria-label="Reset view">⟲</button></div>
     <div class="msg" id="pmsg" hidden><b id="pmsgb"></b><span id="pmsgt"></span><div class="row"><button class="btn" id="pcopy">Copy result</button><button class="btn alt" id="pagain">Random cities</button></div><button class="msgx" id="pmsgx" aria-label="Close and review the globe" title="Close">×</button></div>
     <button class="reopen" id="pmsgback" hidden>Show result</button>
@@ -738,7 +738,7 @@ function renderStats(){
   const days=new Set(l.map(r=>dayOf(r.at)).concat(Object.keys(pins)));
   const secs=l.reduce((a,r)=>a+(r.secs||0),0);
   const named=l.reduce((a,r)=>a+r.good+(r.late||0),0);
-  const pinVals=Object.values(pins).concat(store.get('atlas:pinlog')||[]);
+  const pinVals=Object.values(pins).map(pinDay).concat((store.get('atlas:pinlog')||[]).filter(p=>p.v===2));
   const kp=[[l.length,'Quizzes finished'],[new Set(l.map(r=>r.q)).size,'Different quizzes'],[named.toLocaleString(),'Places named'],[streak(days),'Day streak'],
     [secs>=3600?`${(secs/3600).toFixed(1)} h`:`${Math.round(secs/60)} min`,'Time played'],[pinVals.length?Math.max(...pinVals.map(p=>p.total)).toLocaleString():'none','Best Pin Drop']];
   $('#kpis').innerHTML=kp.map(([v,t])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('');
@@ -753,8 +753,8 @@ function renderStats(){
   const weak=[...miss.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20);
   $('#weak tbody').innerHTML=weak.length?weak.map(([k2,c])=>{const[nm,qq]=k2.split('|');return`<tr><td>${esc(nm)}</td><td>${esc(qq)}</td><td class="n">${c}</td></tr>`}).join(''):'<tr><td colspan="3">Nothing missed yet.</td></tr>';
   const rec=l.slice(-15).reverse().map(r=>({w:new Date(r.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),qz:r.qn||qLabel(r),s:`${r.good}/${r.n}`,t:fmt(r.secs||0)}));
-  for(const [d,p] of Object.entries(pins).sort().reverse().slice(0,5))rec.push({w:d,qz:'Pin Drop, daily',s:`${p.total.toLocaleString()} pts`,t:''});
-  for(const p of (store.get('atlas:pinlog')||[]).slice(-5).reverse())rec.push({w:new Date(p.at).toLocaleDateString(),qz:'Pin Drop, random',s:`${p.total.toLocaleString()} pts`,t:''});
+  for(const [d,p] of Object.entries(pins).sort().reverse().slice(0,5))rec.push({w:d,qz:'Pin Drop, daily',s:`${pinDay(p).total.toLocaleString()} pts`,t:''});
+  for(const p of (store.get('atlas:pinlog')||[]).slice(-5).reverse())rec.push({w:new Date(p.at).toLocaleDateString(),qz:'Pin Drop, random',s:p.v===2?`${p.total.toLocaleString()} pts`:`${p.total.toLocaleString()} / 5,000 (old scoring)`,t:''});
   $('#recent tbody').innerHTML=rec.length?rec.map(r=>`<tr><td>${esc(r.w)}</td><td>${esc(r.qz)}</td><td class="n">${esc(r.s)}</td><td class="n">${esc(r.t)}</td></tr>`).join(''):'<tr><td colspan="4">No plays yet.</td></tr>';
 }
 $('#exp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({log:getLog(),pin:store.get('atlas:pin')||{},pinlog:store.get('atlas:pinlog')||[]},null,1)],{type:'application/json'});
@@ -766,29 +766,94 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
     {const pl=store.get('atlas:pinlog')||[],ps=new Set(pl.map(x=>x.at));store.set('atlas:pinlog',pl.concat((d.pinlog||[]).filter(x=>x&&x.at&&!ps.has(x.at))).sort((a,b)=>a.at-b.at))}$('#toolmsg').textContent=`Imported ${add.length} plays.`;renderStats()}
   catch(x){$('#toolmsg').textContent='That file could not be read.'}e.target.value=''});
 
-/* ---------- Pin Drop: an original tap-the-location game on a pixel globe ---------- */
+/* ---------- Pin Drop: an original tap-the-location game on a textured globe ---------- */
 const PLACES=`Eiffel Tower|L|48.858|2.294;Statue of Liberty|L|40.689|-74.045;Colosseum|L|41.890|12.492;Taj Mahal|L|27.175|78.042;Great Pyramid of Giza|L|29.979|31.134;Machu Picchu|L|-13.163|-72.545;Christ the Redeemer|L|-22.952|-43.211;Sydney Opera House|L|-33.857|151.215;Petra|L|30.329|35.444;Angkor Wat|L|13.412|103.867;Chichén Itzá|L|20.684|-88.568;Stonehenge|L|51.179|-1.826;Big Ben|L|51.501|-0.125;Sagrada Família|L|41.404|2.174;Acropolis of Athens|L|37.972|23.726;Leaning Tower of Pisa|L|43.723|10.397;Burj Khalifa|L|25.197|55.274;Forbidden City|L|39.916|116.397;Great Wall at Badaling|L|40.359|116.020;Mount Fuji|N|35.361|138.727;St. Basil's Cathedral|L|55.752|37.623;Neuschwanstein Castle|L|47.558|10.750;Alhambra|L|37.176|-3.588;Golden Gate Bridge|L|37.820|-122.478;Mount Rushmore|L|43.879|-103.459;Hagia Sophia|L|41.009|28.980;Moai of Rapa Nui|L|-27.125|-109.277;Borobudur|L|-7.608|110.204;Shwedagon Pagoda|L|16.798|96.150;Potala Palace|L|29.658|91.117;Golden Temple, Amritsar|L|31.620|74.876;Sigiriya|L|7.957|80.760;Petronas Towers|L|3.158|101.712;Marina Bay Sands|L|1.284|103.861;Uluru|N|-25.344|131.036;Great Barrier Reef|N|-18.287|147.700;Milford Sound|N|-44.641|167.897;Victoria Falls|N|-17.925|25.858;Mount Kilimanjaro|N|-3.068|37.355;Table Mountain|N|-33.963|18.409;Serengeti|N|-2.333|34.833;Timbuktu|C|16.773|-3.007;Great Mosque of Djenné|L|13.905|-4.555;Lalibela rock churches|L|12.032|39.041;Abu Simbel|L|22.337|31.626;Iguazu Falls|N|-25.695|-54.437;Angel Falls|N|5.967|-62.536;Galápagos Islands|N|-0.777|-91.142;Perito Moreno Glacier|N|-50.496|-73.138;Salar de Uyuni|N|-20.134|-67.489;Niagara Falls|N|43.083|-79.074;Grand Canyon|N|36.107|-112.113;Old Faithful, Yellowstone|N|44.460|-110.828;CN Tower|L|43.643|-79.387;Teotihuacan|L|19.692|-98.844;Panama Canal|L|8.997|-79.591;Tikal|L|17.222|-89.623;Château Frontenac|L|46.812|-71.205;Space Needle|L|47.620|-122.349;Mont-Saint-Michel|L|48.636|-1.511;Matterhorn|N|45.976|7.658;Brandenburg Gate|L|52.516|13.378;Charles Bridge|L|50.086|14.411;Atomium|L|50.895|4.341;Little Mermaid statue|L|55.693|12.599;Blue Lagoon, Iceland|N|63.880|-22.449;Giant's Causeway|N|55.241|-6.512;Edinburgh Castle|L|55.949|-3.200;Cliffs of Moher|N|52.972|-9.426;Oia, Santorini|C|36.462|25.376;Dubrovnik|C|42.641|18.111;Meteora|L|39.714|21.631;Cappadocia|N|38.643|34.829;Lake Baikal|N|51.850|104.870;Mount Everest|N|27.988|86.925;Ha Long Bay|N|20.910|107.184;Bagan temples|L|21.172|94.860;Terracotta Army|L|34.385|109.279;Tokyo Skytree|L|35.710|139.811;Fushimi Inari Shrine|L|34.967|135.773;Gyeongbokgung Palace|L|37.580|126.977;Chocolate Hills|N|9.830|124.140;Kaaba, Mecca|L|21.422|39.826;Persepolis|L|29.935|52.891;Dead Sea|N|31.500|35.500;Pyramids of Meroë|L|16.938|33.749;Mount Etna|N|37.751|14.993;St. Mark's Square, Venice|L|45.434|12.339;Reykjavík|C|64.147|-21.940;Ushuaia|C|-54.801|-68.303;Honolulu|C|21.307|-157.858;Anchorage|C|61.218|-149.900;Ulaanbaatar|C|47.919|106.918;Nairobi|C|-1.292|36.822;Lagos|C|6.524|3.379;Kathmandu|C|27.717|85.324;Havana|C|23.113|-82.366;Buenos Aires|C|-34.604|-58.382;Lima|C|-12.046|-77.043;Marrakesh|C|31.629|-7.981;Stone Town, Zanzibar|C|-6.162|39.188;Bora Bora|N|-16.500|-151.741;Longyearbyen, Svalbard|C|78.223|15.627;Vladivostok|C|43.115|131.885;Tromsø|C|69.649|18.956;Perth|C|-31.950|115.860;Sky Tower, Auckland|L|-36.848|174.762;Darjeeling|C|27.041|88.266;Hollywood Sign|L|34.134|-118.322;Las Vegas Strip|L|36.114|-115.173;Hoover Dam|L|36.016|-114.737;Washington Monument|L|38.889|-77.035;Gateway Arch|L|38.625|-90.185`
  .split(';').map(s=>{const[n,t,la,lo]=s.split('|');return{name:n,kind:{L:'Landmark',C:'City',N:'Natural wonder'}[t],pt:[+lo,+la]}});
 const pcan=$('#pcan'),pfig=$('#pfig'),pctx=pcan.getContext('2d');
-let cells=null,prot=[-10,-25],pscale=0,pbase=0,PW=0,PH=0,dpr=1,praf=0;
+let cells=null,pworld=null,prot=[-10,-25],pscale=0,pbase=0,PW=0,PH=0,dpr=1,praf=0;
 let pset=[],pr=0,pguess=null,plocked=false,pres=[],pmode='daily',pcities=null;
 async function pinData(){
-  if(!cells){const g=await getJSON('landgrid');cells=[];const{cell,cols,rows,bits}=g,gap=cell*.06;
+  if(!globe.ok&&!cells){const g=await getJSON('landgrid');cells=[];const{cell,cols,rows,bits}=g,gap=cell*.06;
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(bits[r*cols+c]==='1'){const x=-180+c*cell,y=90-r*cell;
       cells.push([[x+gap,y-gap],[x+cell-gap,y-gap],[x+cell-gap,y-cell+gap],[x+gap,y-cell+gap],[x+cell/2,y-cell/2]])}}
   if(!pcities)pcities=await getJSON('pincities');
+  if(!pworld)pworld=pinWorld(await getJSON('world'),await getJSON('countries'));
 }
+// The globe picture: WebGL draws map tiles (data/earth/<z>-<x>-<y>.js, cut by build_globe.py) onto a sphere, in the same
+// orthographic projection as pproj, so taps and pins line up. The GPU does the spinning; JS only picks tiles.
+// Level z is (2<<z) x (1<<z) tiles. Sharper tiles load for the part in view, and coarser ones show until they arrive.
+const globe=(()=>{
+  const TILE=675,GUT=8,TOP=4,SEG=32,KEEP=90,cv=$('#pgl'),gl=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false});
+  if(!gl)return{ok:false,size(){},draw(){}};
+  const VS=`#version 300 es
+precision highp float;in vec2 a;uniform vec4 t;uniform vec2 r;uniform vec2 k;out vec2 uv;out float dep;
+void main(){float lo=t.x+a.x*t.z+r.x,la=t.y-a.y*t.w;vec3 p=vec3(cos(la)*cos(lo),cos(la)*sin(lo),sin(la));
+float c=cos(r.y),s=sin(r.y);dep=p.x*c-p.z*s;uv=(a*${TILE}.+${GUT}.)/${TILE+2*GUT}.;gl_Position=vec4(p.y*k.x,(p.z*c+p.x*s)*k.y,0.,1.);}`;
+  const FS=`#version 300 es
+precision highp float;in vec2 uv;in float dep;uniform sampler2D m;out vec4 o;
+void main(){if(dep<0.)discard;o=vec4(texture(m,uv).rgb*mix(.62,1.,smoothstep(0.,.55,dep)),1.);}`;
+  let U,idxN,aniso,maxAniso,tiles=new Map(),busy=new Set(),failed=new Map(),ready=[],frame=0,gdpr=1,epoch=0;
+  function init(){
+    const pr=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)}
+    gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);gl.useProgram(pr);U=n=>gl.getUniformLocation(pr,n);U={t:U('t'),r:U('r'),k:U('k')};
+    const v=[],ix=[],n=SEG+1;for(let y=0;y<n;y++)for(let x=0;x<n;x++)v.push(x/SEG,y/SEG);
+    for(let y=0;y<SEG;y++)for(let x=0;x<SEG;x++){const i=y*n+x;ix.push(i,i+1,i+n,i+1,i+n+1,i+n)}
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);idxN=ix.length;
+    aniso=gl.getExtension('EXT_texture_filter_anisotropic');maxAniso=aniso?Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
+  }
+  init();
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();epoch++;tiles.clear();ready=[]});
+  cv.addEventListener('webglcontextrestored',()=>{init();predraw()});
+  function load(key){
+    busy.add(key);const s=document.createElement('script'),id='earth/'+key,at=epoch;s.src=`data/${id}.js`;
+    const bad=()=>{s.remove();busy.delete(key);failed.set(key,Date.now())};s.onerror=bad;
+    s.onload=async()=>{try{s.remove();const b=atob(GEO[id].split(',')[1]);delete GEO[id];const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+      const bmp=await createImageBitmap(new Blob([u],{type:'image/webp'}));busy.delete(key);if(at===epoch)ready.push([key,bmp]);predraw()}catch(e){bad()}};
+    document.head.append(s)}
+  function upload([key,bmp]){
+    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,bmp);bmp.close();gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    if(maxAniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,maxAniso);
+    tiles.set(key,{tx,used:frame})}
+  return{ok:true,
+    size(){gdpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(PW*gdpr);cv.height=Math.round(PH*gdpr)},
+    draw(){
+      if(gl.isContextLost())return;frame++;
+      // one upload per frame, so new tiles never make a spin stutter
+      if(ready.length){upload(ready.shift());if(ready.length)predraw()}
+      const z=Math.max(0,Math.min(TOP,Math.ceil(Math.log2(2*Math.PI*pscale*gdpr/(2*TILE))-.25))),want=new Map(),inv=pproj().invert,step=Math.min(40,PW/8);
+      for(let y=step/2;y<PH+step/2;y+=step)for(let x=step/2;x<PW+step/2;x+=step){
+        const X=Math.min(x,PW),Y=Math.min(y,PH),d=Math.hypot(X-PW/2,Y-PH/2);if(d>pscale*.995)continue;
+        const[lo,la]=inv([X,Y]),n=1<<z,tx=Math.min(2*n-1,Math.max(0,Math.floor((lo+180)/180*n))),ty=Math.min(n-1,Math.max(0,Math.floor((90-la)/180*n))),k=ty*2*n+tx;
+        if(!want.has(k)||want.get(k)[2]>d)want.set(k,[tx,ty,d])}
+      const show=new Set(['0-0-0','0-1-0']),need=['0-0-0','0-1-0'],fine=[];
+      for(const[tx,ty]of[...want.values()].sort((a,b)=>a[2]-b[2]))for(let q=z;q>0;q--){
+        const key=`${q}-${tx>>z-q}-${ty>>z-q}`;if(tiles.has(key))show.add(key);
+        if(q===z)fine.push(key);else if(q===z-2)need.push(key)}
+      const now=Date.now(),waiting=new Set(ready.map(r=>r[0]));
+      for(const key of new Set(need.concat(fine))){if(busy.size>=6)break;if(!tiles.has(key)&&!busy.has(key)&&!waiting.has(key)&&!(now-failed.get(key)<15000))load(key)}
+      gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+      const rad=Math.PI/180;gl.uniform2f(U.r,prot[0]*rad,prot[1]*rad);gl.uniform2f(U.k,2*pscale/PW,2*pscale/PH);
+      for(const key of[...show].sort()){const t=tiles.get(key);if(!t)continue;t.used=frame;const[q,x,y]=key.split('-').map(Number),d=Math.PI/(1<<q);
+        gl.bindTexture(gl.TEXTURE_2D,t.tx);gl.uniform4f(U.t,x*d-Math.PI,Math.PI/2-y*d,d,d);gl.drawElements(gl.TRIANGLES,idxN,gl.UNSIGNED_SHORT,0)}
+      if(tiles.size>KEEP)for(const[key,t]of[...tiles].sort((a,b)=>a[1].used-b[1].used).slice(0,tiles.size-KEEP))if(t.used!==frame&&key[0]!=='0'){gl.deleteTexture(t.tx);tiles.delete(key)}
+    }}
+})();
 const pproj=()=>d3.geoOrthographic().rotate(prot).scale(pscale).translate([PW/2,PH/2]);
 function psize(){PW=pfig.clientWidth;PH=pfig.clientHeight;if(!PW)return;dpr=window.devicePixelRatio||1;
-  pcan.width=PW*dpr;pcan.height=PH*dpr;const nb=Math.min(PW,PH)/2-16;pscale=pscale?pscale*nb/pbase:nb;pbase=nb;pdraw()}
-function pdraw(){praf=0;if(!cells||!PW)return;const c=pctx,proj=pproj(),R=pscale,cx=PW/2,cy=PH/2,ctr=[-prot[0],-prot[1]];
+  pcan.width=PW*dpr;pcan.height=PH*dpr;globe.size();const nb=Math.min(PW,PH)/2-16;pscale=pscale?pscale*nb/pbase:nb;pbase=nb;pdraw()}
+function pdraw(){praf=0;if(!(globe.ok||cells)||!PW)return;const c=pctx,proj=pproj(),R=pscale,cx=PW/2,cy=PH/2,ctr=[-prot[0],-prot[1]];
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,PW,PH);
+  const path=d3.geoPath(proj,c);
+  if(globe.ok)globe.draw();else{ // no WebGL: the old pixel globe
   c.fillStyle='#1d5a86';c.beginPath();c.arc(cx,cy,R,0,2*Math.PI);c.fill();
-  const path=d3.geoPath(proj,c);c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.beginPath();path(d3.geoGraticule10());c.stroke();
+  c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.beginPath();path(d3.geoGraticule10());c.stroke();
   c.fillStyle='#a6d98f';c.beginPath();
   for(const q of cells){if(d3.geoDistance(q[4],ctr)>1.53)continue;const a=proj(q[0]),b=proj(q[1]),d=proj(q[2]),e=proj(q[3]);
     c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath()}
-  c.fill();
+  c.fill()}
   c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R,0,2*Math.PI);c.stroke();
   const p=pset[pr],showTruth=plocked&&p;
   if(showTruth&&pguess){c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();path({type:'LineString',coordinates:[pguess,p.pt]});c.stroke();c.setLineDash([])}
@@ -796,27 +861,63 @@ function pdraw(){praf=0;if(!cells||!PW)return;const c=pctx,proj=pproj(),R=pscale
   if(pguess)dot(pguess,'#e4553f',7);if(showTruth)dot(p.pt,'#f3b33d',8);
 }
 const predraw=()=>{if(!praf)praf=requestAnimationFrame(pdraw)};
-let pdown=null;
-pcan.addEventListener('pointerdown',e=>{pdown={x:e.clientX,y:e.clientY,r:prot.slice(),moved:false};pcan.setPointerCapture(e.pointerId)});
-pcan.addEventListener('pointermove',e=>{if(!pdown)return;const dx=e.clientX-pdown.x,dy=e.clientY-pdown.y;
-  if(Math.hypot(dx,dy)>4){pdown.moved=true;pcan.classList.add('drag')}if(!pdown.moved)return;
-  const f=57.3/pscale;prot=[pdown.r[0]+dx*f,Math.max(-89,Math.min(89,pdown.r[1]-dy*f))];predraw()});
-pcan.addEventListener('pointerup',e=>{const d=pdown;pdown=null;pcan.classList.remove('drag');if(!d||d.moved)return;
-  if(plocked||pr>=5||!pset.length)return;const b=pcan.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+// one finger or the mouse spins, two fingers pinch, a still tap drops the pin
+const ptrs=new Map();let pgest=null,pflyT=null;
+const pmid=()=>{const v=[...ptrs.values()];return v.length<2?{x:v[0][0],y:v[0][1],d:0}:{x:(v[0][0]+v[1][0])/2,y:(v[0][1]+v[1][1])/2,d:Math.max(20,Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]))}};
+const pxy=e=>{const b=pcan.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+function pspin(dx,dy){const f=57.3/pscale;prot=[prot[0]+dx*f/Math.max(.3,Math.cos(prot[1]*Math.PI/180)),Math.max(-89,Math.min(89,prot[1]-dy*f))];predraw()}
+pcan.addEventListener('pointerdown',e=>{if(e.button)return;pstop();ptrs.set(e.pointerId,pxy(e));pcan.setPointerCapture(e.pointerId);
+  if(ptrs.size===1)pgest={from:pxy(e),slop:e.pointerType==='mouse'?4:8,moved:false};else pgest.moved=true;pgest.last=pmid()});
+pcan.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=pxy(e);ptrs.set(e.pointerId,p);
+  if(!pgest.moved){if(Math.hypot(p[0]-pgest.from[0],p[1]-pgest.from[1])<=pgest.slop)return;pgest.moved=true}
+  pcan.classList.add('drag');const a=pgest.last,m=pgest.last=pmid();pspin(m.x-a.x,m.y-a.y);if(m.d&&a.d)pzoomTo(pscale*m.d/a.d,m.x,m.y)});
+function pend(e,tap){if(!ptrs.delete(e.pointerId))return;if(ptrs.size){pgest.last=pmid();return}
+  pcan.classList.remove('drag');if(!tap||pgest.moved||plocked||pr>=5||!pset.length)return;const[x,y]=pxy(e);
   if(Math.hypot(x-PW/2,y-PH/2)>pscale)return;const ll=pproj().invert([x,y]);if(!ll||isNaN(ll[0]))return;
-  pguess=ll;$('#plock').disabled=false;predraw()});
-pcan.addEventListener('wheel',e=>{e.preventDefault();pzoomTo(pscale*Math.exp(-e.deltaY*.0015))},{passive:false});
-function pzoomTo(s){pscale=Math.max(pbase*.85,Math.min(pbase*14,s));predraw()}
-function pfly(toRot,toScale){const r0=prot.slice(),s0=pscale,ir=d3.interpolate(r0,toRot),is=d3.interpolate(s0,toScale);
-  const t=d3.timer(el=>{const k=Math.min(1,el/650),e=d3.easeCubicInOut(k);prot=ir(e);pscale=is(e);pdraw();if(k>=1)t.stop()})}
-$('#pzin').addEventListener('click',()=>pzoomTo(pscale*1.6));
-$('#pzout').addEventListener('click',()=>pzoomTo(pscale/1.6));
+  pguess=ll;$('#plock').disabled=false;predraw()}
+pcan.addEventListener('pointerup',e=>pend(e,true));pcan.addEventListener('pointercancel',e=>pend(e,false));
+// a trackpad pinch arrives as a ctrl+wheel with small steps
+pcan.addEventListener('wheel',e=>{e.preventDefault();pstop();const d=e.deltaY*(e.deltaMode===1?16:1);pzoomTo(pscale*Math.exp(-Math.max(-300,Math.min(300,d))*(e.ctrlKey?.01:.0015)),...pxy(e))},{passive:false});
+// far enough in to place a pin within a few km, but not past what the sharpest tiles can show
+const pmax=()=>Math.max(pbase*14,4300);
+// zoom, keeping the place under (x,y) where it is on screen
+function pzoomTo(s,x=PW/2,y=PH/2){
+  const on=()=>Math.hypot(x-PW/2,y-PH/2)<pscale*.9,a=on()?pproj().invert([x,y]):null;
+  pscale=Math.max(pbase*.85,Math.min(pmax(),s));
+  if(a)for(let i=0;i<4&&on();i++){const b=pproj().invert([x,y]);prot=[prot[0]+((b[0]-a[0]+540)%360+360)%360-180,Math.max(-89,Math.min(89,prot[1]+b[1]-a[1]))]}
+  predraw()}
+function pstop(){if(pflyT){pflyT.stop();pflyT=null}}
+function pfly(toRot,toScale,ms=650){pstop();const r0=prot.slice(),r1=[r0[0]+((toRot[0]-r0[0]+540)%360+360)%360-180,toRot[1]],ir=d3.interpolate(r0,r1),is=d3.interpolateNumber(Math.log(pscale),Math.log(toScale));
+  const t=pflyT=d3.timer(el=>{const k=Math.min(1,el/ms),e=d3.easeCubicInOut(k);prot=ir(e);pscale=Math.exp(is(e));pdraw();if(k>=1)pstop()})}
+const pstep=f=>pfly(prot,Math.max(pbase*.85,Math.min(pmax(),pscale*f)),250);
+$('#pzin').addEventListener('click',()=>pstep(1.8));
+$('#pzout').addEventListener('click',()=>pstep(1/1.8));
 $('#pzre').addEventListener('click',()=>pfly(prot,pbase));
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
   return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function pickFive(list,rand,key){const idx=list.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=rand()*(i+1)|0;[idx[i],idx[j]]=[idx[j],idx[i]]}
   const out=[],seen=new Set();for(const i of idx){const k=key?key(list[i]):i;if(seen.has(k))continue;seen.add(k);out.push(list[i]);if(out.length===5)break}return out}
-const pts=km=>Math.round(1000*Math.exp(-km/1800));
+// Scoring follows the rules MapTap publishes in its FAQ. A tap is worth 0 to 100: full marks within 22 km, nothing past 16,250 km.
+// Daily: rounds count x1 x1 x2 x3 x3, and the right country or continent lifts a low score (floor 25 or 10, never above 80).
+// Random sets follow its practice mode: distance only, 1 to 100 a round, average x 10. Both are out of 1,000.
+const PWEIGHT=[1,1,2,3,3],PFLOOR={country:25,continent:10};
+function pts(km,near){const raw=km<=22?100:km>=16250?0:100*Math.exp(-3.5*km/16250),f=PFLOOR[near];
+  return Math.round(f?Math.max(raw,Math.min(f+raw*(100-f)/100,80)):raw)}
+const ptotal=(rs,daily)=>rs.reduce((a,r,i)=>a+r.pts*(daily?PWEIGHT[i]:2),0);
+// days saved under the old 5,000-point scoring are rescored from their distances (their pins weren't kept, so no country lift)
+const pinDay=p=>{if(p.v===2)return p;const rounds=(p.rounds||[]).map(r=>({...r,pts:pts(r.km)}));return{v:2,total:ptotal(rounds,true),rounds}};
+// which country and continent a point is in; {} at sea
+const PCONT={'North America':'630 850 136 060 092 796 660 500 533 531 663 652 666 534 304','South America':'238',Oceania:'580 316 016 612 570 184 876 258 540 574',Africa:'654 732 Somaliland',
+  Europe:'832 831 833 248 234 Kosovo',Asia:'446 344 N. Cyprus,Siachen Glacier',Antarctica:'010 260 334 239'};
+function pinWorld(t,cs){const by={};for(const c of cs)by[c.id]=c.region==='Americas'?(c.sub==='South America'?'South America':'North America'):c.region;
+  const cont=f=>by[f.id]||Object.keys(PCONT).find(k=>PCONT[k].includes(f.id||f.properties.name));
+  return topojson.feature(t,t.objects.countries).features.map(f=>({f,name:f.properties.name,cont:cont(f),box:d3.geoBounds(f)}))}
+const inBox=([[w,s],[e,n]],[x,y])=>y>=s-1&&y<=n+1&&(w<=e?x>=w-1&&x<=e+1:x>=w-1||x<=e+1);
+const pcountry=pt=>pworld.find(c=>inBox(c.box,pt)&&d3.geoContains(c.f,pt));
+// a harbour, reef or small island can fall just off the simplified coast: use the nearest one
+function pnearest(pt){let best=null,bd=9;const walk=(a,c)=>{if(typeof a[0]==='number'){if(Math.abs(a[1]-pt[1])<5){const d=d3.geoDistance(a,pt);if(d<bd){bd=d;best=c}}}else for(const b of a)walk(b,c)};
+  for(const c of pworld)walk(c.f.geometry.coordinates,c);return best}
+function pnear(guess,pt){const g=pcountry(guess),t=g&&(pcountry(pt)||pnearest(pt));return!t?'':g.name===t.name?'country':g.cont&&g.cont===t.cont?'continent':''}
 function cityPool(){const f=$('#pfilter').value;
   return pcities.filter(c=>f==='cap'?c[5]===1:f==='all'?c[6]>=2000000||c[5]===1&&c[6]>=1000000:c[2]===f).map(c=>({name:c[0],kind:`City · ${c[1]}`,country:c[1],pt:[c[3],c[4]]}))}
 async function openPin(m){
@@ -826,34 +927,35 @@ async function openPin(m){
   pset=pmode==='daily'?pickFive(PLACES,seeded('atlas-pin-'+today())):pickFive(cityPool(),Math.random,c=>c.country);pr=0;pres=[];
   $('#pmsg').hidden=$('#pmsgback').hidden=true;$('#prounds').innerHTML='';
   const saved=(store.get('atlas:pin')||{})[today()];
-  if(pmode==='daily'&&saved){pres=saved.rounds;pr=5;drawRounds();pSummary();pdraw();return}
+  if(pmode==='daily'&&saved){pres=pinDay(saved).rounds;pr=5;drawRounds();pSummary();pdraw();return}
   pRound();
 }
 function pRound(){
   const p=pset[pr];pguess=null;plocked=false;$('#pname').textContent=p.name;$('#pkind').textContent=pmode==='daily'?`${p.kind} · today's five`:p.kind;
-  $('#pround').firstChild.textContent=`${pr+1} / 5`;$('#ptotal').firstChild.textContent=pres.reduce((a,r)=>a+r.pts,0).toLocaleString();
-  $('#plock').disabled=true;$('#plock').hidden=false;$('#pnext').hidden=true;pdraw();
+  $('#pround').firstChild.textContent=`${pr+1} / 5`;$('#ptotal').firstChild.textContent=ptotal(pres,pmode==='daily').toLocaleString();
+  if(pmode==='daily'&&PWEIGHT[pr]>1)$('#pkind').textContent+=` · counts ×${PWEIGHT[pr]}`;
+  $('#plock').disabled=true;$('#plock').hidden=false;$('#pnext').hidden=true;pdraw();if(pr&&pscale>pbase)pfly(prot,pbase);
 }
 $('#plock').addEventListener('click',()=>{if(!pguess||plocked)return;plocked=true;const p=pset[pr];
-  const rad=d3.geoDistance(pguess,p.pt),km=Math.round(rad*6371),score=pts(km);pres.push({name:p.name,km,pts:score});
-  const mid=d3.geoInterpolate(pguess,p.pt)(.5);pfly([-mid[0],-mid[1]],rad>1?pbase:Math.max(pbase,Math.min(pscale,pbase*1.3/Math.max(rad,.08))));
-  $('#pkind').textContent=`${km.toLocaleString()} km away · ${score} points`;$('#ptotal').firstChild.textContent=pres.reduce((a,r)=>a+r.pts,0).toLocaleString();
+  const rad=d3.geoDistance(pguess,p.pt),dist=rad*6371,km=Math.round(dist),daily=pmode==='daily',near=daily?pnear(pguess,p.pt):'',score=daily?pts(dist,near):Math.max(1,pts(dist)),lift=near&&score>pts(dist)?` · right ${near}`:'';pres.push({name:p.name,km,pts:score});
+  const mid=d3.geoInterpolate(pguess,p.pt)(.5);pfly([-mid[0],-mid[1]],Math.max(pbase,Math.min(Math.max(pscale,pbase*5),pbase/(2*Math.sin(rad/2)||.01))));
+  $('#pkind').textContent=`${km.toLocaleString()} km away${lift} · ${score} points${daily&&PWEIGHT[pr]>1?` ×${PWEIGHT[pr]}`:''}`;$('#ptotal').firstChild.textContent=ptotal(pres,pmode==='daily').toLocaleString();
   $('#plock').hidden=true;$('#pnext').hidden=false;$('#pnext').textContent=pr===4?'See result':'Next';drawRounds();$('#pnext').focus()});
 $('#pnext').addEventListener('click',()=>{pr++;if(pr<5){pRound();return}
-  const tot=pres.reduce((a,r)=>a+r.pts,0);
-  if(pmode==='daily'){const all=store.get('atlas:pin')||{};all[today()]={total:tot,rounds:pres};store.set('atlas:pin',all)}
-  else{const l=store.get('atlas:pinlog')||[];l.push({at:Date.now(),filter:$('#pfilter').value,total:tot});store.set('atlas:pinlog',l.slice(-500))}
+  const tot=ptotal(pres,pmode==='daily');
+  if(pmode==='daily'){const all=store.get('atlas:pin')||{};all[today()]={v:2,total:tot,rounds:pres};store.set('atlas:pin',all)}
+  else{const l=store.get('atlas:pinlog')||[];l.push({v:2,at:Date.now(),filter:$('#pfilter').value,total:tot});store.set('atlas:pinlog',l.slice(-500))}
   pSummary()});
-function drawRounds(){$('#prounds').innerHTML=pres.map(r=>`<div><b>${r.pts} pts</b>${esc(r.name)}<br>${r.km.toLocaleString()} km</div>`).join('')}
-function pSummary(){const tot=pres.reduce((a,r)=>a+r.pts,0);$('#plock').hidden=true;$('#pnext').hidden=true;plocked=true;
+function drawRounds(){$('#prounds').innerHTML=pres.map((r,i)=>`<div><b>${r.pts} pts${pmode==='daily'&&PWEIGHT[i]>1?` ×${PWEIGHT[i]}`:''}</b>${esc(r.name)}<br>${r.km.toLocaleString()} km</div>`).join('')}
+function pSummary(){const tot=ptotal(pres,pmode==='daily');$('#plock').hidden=true;$('#pnext').hidden=true;plocked=true;
   $('#pname').textContent=pmode==='daily'?"Today's five, done":'Random set, done';$('#pkind').textContent=pmode==='daily'?'A new five arrives tomorrow':'Press New set for another five';
   $('#ptotal').firstChild.textContent=tot.toLocaleString();$('#pround').firstChild.textContent='5 / 5';
-  $('#pmsgb').textContent=`${tot.toLocaleString()} / 5,000`;$('#pmsgt').textContent=pres.map(r=>`${r.name}: ${r.km.toLocaleString()} km`).join(' · ');$('#pmsg').hidden=false;$('#pmsgback').hidden=true}
+  $('#pmsgb').textContent=`${tot.toLocaleString()} / 1,000`;$('#pmsgt').textContent=pres.map(r=>`${r.name}: ${r.km.toLocaleString()} km`).join(' · ');$('#pmsg').hidden=false;$('#pmsgback').hidden=true}
 $('#pmsgx').addEventListener('click',()=>{$('#pmsg').hidden=true;$('#pmsgback').hidden=false;$('#pmsgback').focus()});
 $('#pmsgback').addEventListener('click',()=>{$('#pmsg').hidden=false;$('#pmsgback').hidden=true;$('#pmsgx').focus()});
-$('#pcopy').addEventListener('click',async()=>{const tot=pres.reduce((a,r)=>a+r.pts,0);
-  const bars=pres.map(r=>'█'.repeat(Math.round(r.pts/200))+'░'.repeat(5-Math.round(r.pts/200))).join(' ');
-  try{await navigator.clipboard.writeText(`Pin Drop ${pmode==='daily'?today():'random'}: ${tot.toLocaleString()} / 5,000\n${bars}`);$('#pcopy').textContent='Copied'}catch(e){$('#pcopy').textContent='Copy blocked'}
+$('#pcopy').addEventListener('click',async()=>{const tot=ptotal(pres,pmode==='daily');
+  const bars=pres.map(r=>'█'.repeat(Math.round(r.pts/20))+'░'.repeat(5-Math.round(r.pts/20))).join(' ');
+  try{await navigator.clipboard.writeText(`Pin Drop ${pmode==='daily'?today():'random'}: ${tot.toLocaleString()} / 1,000\n${bars}`);$('#pcopy').textContent='Copied'}catch(e){$('#pcopy').textContent='Copy blocked'}
   setTimeout(()=>$('#pcopy').textContent='Copy result',1500)});
 document.querySelectorAll('[data-pm]').forEach(b=>b.addEventListener('click',()=>openPin(b.dataset.pm)));
 $('#pagain').addEventListener('click',()=>openPin('random'));$('#pnew').addEventListener('click',()=>openPin('random'));

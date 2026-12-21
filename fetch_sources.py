@@ -4,8 +4,9 @@ Run:  python -I fetch_sources.py            (into ./sources next to this script)
       python -I fetch_sources.py <folder>   (somewhere else)
       add --force to re-download files that already exist
 
-Standard library only. About 200 MB, most of it the RESOLVE ecoregions zip used for biomes.
+Standard library only. About 1.2 GB on disk: the globe raster (326 MB zip, 700 MB unpacked) and the RESOLVE ecoregions zip are most of it.
 Then rebuild:  uv run --no-project --with topojson --with shapely --with pyshp python -I -X utf8 build_data.py "<repo folder>"
+and the globe tiles:  uv run --no-project --with pillow python -I -X utf8 build_globe.py "<repo folder>"
 """
 import json, os, sys, tarfile, urllib.request, zipfile
 
@@ -26,6 +27,7 @@ FILES = {  # saved name -> url
     'ne_50m_land.geojson': NE + 'ne_50m_land.geojson',
 }
 FLAG_ICONS = 'https://registry.npmjs.org/flag-icons/-/flag-icons-7.6.0.tgz'
+GLOBE = 'https://naturalearth.s3.amazonaws.com/10m_raster/NE2_HR_LC_SR_W_DR.zip'
 ECOREGIONS = 'https://storage.googleapis.com/teow2016/Ecoregions2017.zip'
 
 args = [a for a in sys.argv[1:] if a != '--force']
@@ -85,4 +87,12 @@ if FORCE or not os.path.exists(os.path.join(edir, 'Ecoregions2017.shp')):
             if inside(edir, m):
                 z.extract(m, edir)
     print('  unpacked ecoregions')
+
+# Natural Earth II raster (public domain): the Pin Drop globe, read by build_globe.py
+zp = os.path.join(DEST, 'NE2_HR_LC_SR_W_DR.zip')
+get(GLOBE, zp)
+if FORCE or not os.path.exists(os.path.join(DEST, 'NE2_HR_LC_SR_W_DR.tif')):
+    with zipfile.ZipFile(zp) as z:
+        z.extract('NE2_HR_LC_SR_W_DR.tif', DEST)
+    print('  unpacked globe raster')
 print('Done.')

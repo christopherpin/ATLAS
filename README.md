@@ -21,11 +21,16 @@ Modes:
 
 **Marathon** (gold button next to the section names) plays every quiz in a section back to back. Each quiz starts automatically. "Finish + next quiz" ends the current one and moves on, and at the end you get the section total, which is saved to My stats.
 
-**Pin Drop** (compass button, or type `pin` anywhere) is the hidden level. It's a pixel-grid globe you drag to spin, scroll to zoom, and tap to drop a pin.
+**Pin Drop** (compass button, or type `pin` anywhere) is the hidden level. It's a relief-map globe you drag to spin, pinch or scroll to zoom, and tap to drop a pin. Sharper map tiles load as you zoom in.
 - **Daily five:** the same five landmarks, cities and natural wonders for everyone on a given day.
 - **Random cities:** five cities from different countries, chosen from 806 (major cities plus all capitals). You can filter by capitals only or by continent.
 
-You score up to 1,000 points per place, based on how far off you were.
+Scoring follows the rules MapTap publishes in its [FAQ](https://maptap.gg/faq.html), and a perfect game is 1,000:
+- Each round is worth 0 to 100: `100 × e^(−3.5 × km ÷ 16,250)`, with full marks within 22 km and nothing from 16,250 km.
+- **Daily five:** rounds count ×1, ×1, ×2, ×3, ×3. The right country lifts a low score onto a floor of 25, the right continent onto 10, and neither lifts a score above 80.
+- **Random cities:** distance only, at least 1 point a round, average × 10.
+
+Daily games saved under the old 5,000-point scoring are rescored from their distances. Old random games keep their old total and don't count towards the best score.
 
 ## Run it locally
 Open `docs/index.html` in Chrome. You don't need a server or an internet connection, because the maps, flags and libraries are bundled in `docs/`.
@@ -34,7 +39,7 @@ Open `docs/index.html` in Chrome. You don't need a server or an internet connect
 Live at https://christopherpin.github.io/ATLAS/. Pages serves `main` from the repo root, and the root `index.html` redirects to the app in `docs/`. (Setting Pages to `main` / `/docs` also works and skips the redirect.)
 
 ## Rebuild the data
-The raw downloads live in `sources/`, which git ignores (about 200 MB, and one file is over GitHub's 100 MB limit). On a fresh clone, fetch them first with Python's standard library alone:
+The raw downloads live in `sources/`, which git ignores (about 1.2 GB, and one file is over GitHub's 100 MB limit). On a fresh clone, fetch them first with Python's standard library alone:
 
     python -I fetch_sources.py
 
@@ -42,8 +47,13 @@ Then rebuild `docs/data/*.js` and `docs/flags/`:
 
     uv run --no-project --with topojson --with shapely --with pyshp python -I -X utf8 build_data.py "<this folder>"
 
+The globe tiles in `docs/data/earth/` have their own script:
+
+    uv run --no-project --with pillow python -I -X utf8 build_globe.py "<this folder>"
+
 ## Sources
 - Natural Earth (public domain): countries, admin-1 for India, Canada, Mexico, Brazil, Australia, Germany and Japan, populated places, rivers, lakes, mountain ranges, deserts, seas
+- Natural Earth II raster with shaded relief, water and drainages, 1:10m (public domain): the Pin Drop globe
 - world-atlas / us-atlas (Natural Earth / US Census)
 - geoBoundaries (CC BY): Russia 2017, China 2019
 - RESOLVE Ecoregions 2017 (CC BY 4.0): biomes, dissolved and simplified
