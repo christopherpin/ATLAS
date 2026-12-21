@@ -44,6 +44,68 @@ def fold(s):
     return ''.join(c for c in s if not unicodedata.combining(c))
 
 
+def whole_western_sahara(w):
+    """Natural Earth splits Western Sahara along the Moroccan berm: the west is drawn as Morocco and only a
+    jagged strip is left as W. Sahara. Move that border to the 27 deg 40 min N line so the territory is whole."""
+    geoms = w['objects']['countries']['geometries']
+    mar, esh = (next(g for g in geoms if g.get('id') == i) for i in ('504', '732'))
+    arcs = w['arcs']
+    (sx, sy), (tx, ty) = w['transform']['scale'], w['transform']['translate']
+
+    def points(a):  # delta-encoded arc -> absolute grid points
+        x = y = 0
+        out = []
+        for dx, dy in arcs[a]:
+            x, y = x + dx, y + dy
+            out.append([x, y])
+        return out
+
+    def deltas(pts):
+        return [pts[0]] + [[b[0] - a[0], b[1] - a[1]] for a, b in zip(pts, pts[1:])]
+
+    pos = lambda a: a if a >= 0 else ~a
+    ring_m, ring_e = mar['arcs'][0], esh['arcs'][0]
+    berm = next(a for a in ring_m if ~a in ring_e)
+    b = points(pos(berm))
+    if berm < 0:
+        b.reverse()  # now in Morocco's direction: from the Algerian corner to the Atlantic
+    line = b[0][1]  # the corner sits on 27 deg 40 min N
+    assert abs(line * sy + ty - 27.66) < 0.02
+    # the coast arc follows the berm in Morocco's ring; cut it at its vertex nearest the line
+    coast = ring_m[(ring_m.index(berm) + 1) % len(ring_m)]
+    c = points(pos(coast))
+    if coast < 0:
+        c.reverse()
+    cut = min((i for i, p in enumerate(c) if p[0] * sx + tx < -12), key=lambda i: abs(c[i][1] - line))
+    assert 0 < cut < len(c) - 1 and abs(c[cut][1] - line) * sy < 0.02
+    south, north, border = pos(coast), len(arcs), pos(berm)
+    arcs[south] = deltas(c[:cut + 1])
+    arcs.append(deltas(c[cut:]))
+    arcs[border] = deltas([b[0], c[cut]])
+
+    # every other user of the old coast arc (the land outline) now needs both halves
+    def swap(node):
+        if node and isinstance(node[0], int):
+            new = []
+            for a in node:
+                new += [south, north] if a == coast else [~north, ~south] if a == ~coast else [a]
+            node[:] = new
+        else:
+            for n in node:
+                swap(n)
+    for o in w['objects'].values():
+        for g in o.get('geometries', [o]):
+            swap(g.get('arcs', []))
+    i = ring_m.index(south)
+    ring_m[i - 1:i + 1] = [border]  # berm + southern coast -> the straight border
+    i = ring_e.index(~berm)
+    ring_e[i:i + 1] = [south, ~border]  # up the coast, then east along the border
+    for ring in (ring_m, ring_e):  # each arc must start where the previous one ended
+        ends = [(p[0], p[-1]) if a >= 0 else (p[-1], p[0]) for a in ring for p in [points(pos(a))]]
+        assert all(ends[j - 1][1] == ends[j][0] for j in range(len(ends)))
+    return w
+
+
 # ---------- countries + capitals ----------
 m = load('mledoze.json')
 EXTRA = {'PSE', 'UNK', 'TWN', 'VAT'}  # Palestine, Kosovo, Taiwan, Vatican
@@ -118,7 +180,7 @@ for c in countries:
     })
 print(len(out), 'countries; capital fallbacks:', miss)
 save('countries.json', out)
-save('world.json', load('countries-50m.json'))
+save('world.json', whole_western_sahara(load('countries-50m.json')))
 save('usa.json', load('states-10m.json'))
 os.makedirs(os.path.join(OUT, 'lib'), exist_ok=True)
 for lib in ('d3.min.js', 'topojson-client.min.js'):
