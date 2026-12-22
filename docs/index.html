@@ -172,6 +172,32 @@ body.kb .btn{padding:0 12px}
 body.clue .play{flex:1 1 100%;flex-wrap:wrap}body.clue #prompt{flex:1 1 100%;order:-1;font-size:clamp(19px,2.2vw,24px)}
 body.clue.kb .bar{flex-wrap:wrap}body.clue.kb #prompt{font-size:17px}body.clue.kb #prompt small{display:none}
 body.kb .zoom button{width:38px;height:38px}
+/* fix requests: a list written on this device, sent to GitHub in one go */
+.rqb{position:relative}
+.rqb i{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:#10202b;font:600 13px/20px "Source Sans 3",sans-serif;text-align:center}
+#pin .rqb{background:#13283a;color:#e9f1f6;border-color:#2c4a63}
+#rq{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#rq::backdrop{background:rgba(6,14,20,.55)}
+#rq header{display:flex;align-items:center;justify-content:space-between;margin:-6px -8px 6px 0}
+#rq h2{font-size:28px;margin:0}
+#rq .msgx{position:static}
+#rqt{display:block;width:100%;min-height:104px;resize:vertical;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",sans-serif}
+#rqt:focus{outline:none;border-color:var(--sea)}
+.rqw{display:flex;gap:10px;align-items:center;min-height:44px;margin:6px 0;font-size:15px;line-height:1.35;cursor:pointer}
+.rqw input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--sea)}
+.rqrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#rq a.btn{display:inline-grid;place-items:center;text-decoration:none}
+#rq p{margin:8px 0}
+#rql{list-style:none;margin:16px 0;padding:0}
+#rql li{display:flex;gap:4px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}
+#rql li:last-child{border-bottom:1px solid var(--line)}
+#rql div{flex:1;padding-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#rql small{display:block;color:var(--mute);font-size:13px}
+#rql button{flex:none;min-width:44px;height:44px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--mute);font:600 14px "Source Sans 3",sans-serif;cursor:pointer}
+#rql button:hover{background:var(--line);color:var(--ink)}
+#rqask{padding:12px 14px;border-radius:10px;background:light-dark(#fbe7b8,#4a3a14);margin:6px 0 14px}
+#rqask p{margin:0 0 10px}
+#rq .note a{color:inherit}
 @media(prefers-reduced-motion:reduce){.q.t,.q.hl,.flag.t img,.flag.hl img{animation:none}.q{transition:none}}
 @media(max-width:600px){.seg button{padding:0 9px;font-size:14px}.gs{top:auto;bottom:10px;right:12px;width:auto;gap:3px}.gs li{padding:3px 10px;font-size:14px}#msgback{z-index:3}.stat{font-size:24px}.play{flex-basis:100%}.fig{height:62vh}.grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding-right:64px}}
 </style>
@@ -179,6 +205,7 @@ body.kb .zoom button{width:38px;height:38px}
 <body>
 <main id="app">
 <header class="top"><h1>Atlas</h1>
+  <button class="ico rqb" aria-label="Fix requests" title="Fix requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3M13 20h7"/></svg><i hidden></i></button>
   <button class="ico" id="statsBtn" aria-label="My stats" title="My stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
   <button class="ico" id="pinBtn" aria-label="Pin Drop" title="?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 5l2 7-2 7-2-7z" fill="currentColor"/></svg></button>
 </header>
@@ -217,7 +244,7 @@ body.kb .zoom button{width:38px;height:38px}
 </main>
 
 <main id="stats" class="view" hidden>
-  <header class="top" style="padding-inline:0"><h1>My stats</h1><button class="btn alt" id="statsBack">Back to quizzes</button></header>
+  <header class="top" style="padding-inline:0"><h1>My stats</h1><button class="ico rqb" aria-label="Fix requests" title="Fix requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3M13 20h7"/></svg><i hidden></i></button><button class="btn alt" id="statsBack">Back to quizzes</button></header>
   <div class="kpis" id="kpis"></div>
   <h2>By quiz</h2>
   <div class="scroll"><table id="byq"><thead><tr><th>Quiz</th><th>Mode</th><th class="n">Plays</th><th class="n">Best</th><th class="n">Last</th><th class="n">Average</th><th>Last played</th></tr></thead><tbody></tbody></table></div>
@@ -233,6 +260,7 @@ body.kb .zoom button{width:38px;height:38px}
     <div class="seg" role="group" aria-label="Pin Drop mode"><button data-pm="daily" aria-pressed="true">Daily five</button><button data-pm="random" aria-pressed="false">Random cities</button></div>
     <select id="pfilter" aria-label="Which cities" hidden><option value="all">Anywhere, big cities</option><option value="cap">Anywhere, capitals only</option><option value="Africa">Africa</option><option value="Americas">Americas</option><option value="Asia">Asia</option><option value="Europe">Europe</option><option value="Oceania">Oceania</option></select>
     <button class="btn alt" id="pnew" hidden>New set</button>
+    <button class="ico rqb" aria-label="Fix requests" title="Fix requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3M13 20h7"/></svg><i hidden></i></button>
     <button class="btn alt" id="pinBack">Back</button></header>
   <section class="pcard">
     <div class="pq"><small id="pkind">Today's five</small><b id="pname">…</b></div>
@@ -248,6 +276,17 @@ body.kb .zoom button{width:38px;height:38px}
   </div>
   <div class="prounds" id="prounds"></div>
 </main>
+
+<dialog id="rq" aria-labelledby="rqh">
+  <header><h2 id="rqh">Fix requests</h2><button class="msgx" id="rqx" aria-label="Close" title="Close">×</button></header>
+  <div id="rqask" hidden><p id="rqaskt"></p><div class="rqrow"><button class="btn" id="rqyes">Yes, clear them</button><button class="btn alt" id="rqno">No, keep them</button></div></div>
+  <textarea id="rqt" maxlength="1500" aria-label="What needs fixing?" placeholder="What needs fixing?"></textarea>
+  <label class="rqw"><input type="checkbox" id="rqc" checked><span id="rqwhere"></span></label>
+  <div class="rqrow"><button class="btn" id="rqadd">Add to list</button><button class="btn alt" id="rqcancel" hidden>Cancel edit</button><span class="note" id="rqmsg" role="status"></span><button class="btn alt" id="rqundo" hidden>Undo</button></div>
+  <ol id="rql"></ol>
+  <div class="rqrow" id="rqsendrow"><a class="btn" id="rqsend" target="_blank" rel="noopener"></a><button class="btn alt" id="rqcopy">Copy as text</button></div>
+  <p class="note">The list is saved on this device only. Send opens a filled-in GitHub issue, and you press Create there. The repository is public, so anyone can read what you send. <a href="https://github.com/christopherpin/ATLAS/issues" target="_blank" rel="noopener">See sent batches</a></p>
+</dialog>
 
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
@@ -1108,13 +1147,72 @@ document.querySelectorAll('[data-pm]').forEach(b=>b.addEventListener('click',()=
 $('#pagain').addEventListener('click',()=>openPin('random'));$('#pnew').addEventListener('click',()=>openPin('random'));
 $('#pfilter').addEventListener('change',()=>openPin('random'));
 
+/* ---------- fix requests: written here, kept in this browser, sent as one prefilled GitHub issue ----------
+   The site is public, so it holds no GitHub token: the owner presses Create on GitHub. It can't tell whether that happened,
+   so requests stay in the list until the owner confirms. */
+const RQ='atlas:requests',RQDRAFT='atlas:requestdraft',RQPEND='atlas:requestpending',RQURL='https://github.com/christopherpin/ATLAS/issues/new';
+const RQMAX=7000; // GitHub refuses links much over 8,000 characters, so a longer list goes in several batches
+const rq=$('#rq'),rqt=$('#rqt'),rqList=()=>store.get(RQ)||[];
+let rqEdit=null,rqGone=null,rqPause=0,rqHere='';
+function rqPlace(){
+  if(!$('#stats').hidden)return'My stats';
+  if(!$('#pin').hidden)return`Pin Drop, ${pmode==='daily'?'daily five':'random cities'}`+(pset[pr]?`, ${pset[pr].name}`:'');
+  const asked=running&&!$('#prompt').hidden&&$('#prompt').firstChild;
+  return`${q.g}: ${q.full||q.l}, ${document.querySelector(`[data-m=${mode}]`).textContent}`+(asked?`, asked "${asked.textContent}"`:'')}
+const rqBody=l=>l.map(r=>`- [ ] ${r.text.replace(/\n/g,'\n  ')}\n  _${[r.where,r.screen,dayOf(r.at)].filter(Boolean).join(' · ')}_`).join('\n');
+const rqLink=l=>`${RQURL}?title=${encodeURIComponent(`Fix requests, ${today()} (${l.length})`)}&body=${encodeURIComponent(rqBody(l))}`;
+// the longest run of requests, oldest first, that fits in one link
+function rqBatch(l){let n=l.length;while(n&&rqLink(l.slice(0,n)).length>RQMAX)n--;return l.slice(0,n)}
+const rqCount=n=>`${n} request${n===1?'':'s'}`;
+function rqSave(l){const ok=store.set(RQ,l);if(!ok)rqSay('This browser would not save that. Copy your text before closing.');return ok}
+function rqSay(t,undo){$('#rqmsg').textContent=t;$('#rqundo').hidden=!undo}
+function rqDraw(){
+  const l=rqList(),batch=rqBatch(l),pend=store.get(RQPEND),waiting=pend?l.filter(r=>pend.ids.includes(r.id)):[];
+  document.querySelectorAll('.rqb').forEach(b=>{b.lastChild.hidden=!l.length;b.lastChild.textContent=l.length;b.setAttribute('aria-label',l.length?`Fix requests, ${l.length} not sent`:'Fix requests')});
+  $('#rql').innerHTML=l.map(r=>`<li><div>${esc(r.text)}<small>${esc([r.where,dayOf(r.at)].filter(Boolean).join(' · '))}</small></div><button data-rqe="${r.id}" aria-label="Edit request">Edit</button><button data-rqd="${r.id}" aria-label="Delete request">Delete</button></li>`).join('');
+  $('#rql').hidden=!l.length;
+  $('#rqask').hidden=!waiting.length;$('#rqsendrow').hidden=!l.length||!!waiting.length;
+  if(waiting.length)$('#rqaskt').textContent=pend.how==='copy'?`Copied ${rqCount(waiting.length)}. Have you pasted them somewhere safe?`:`Did you press Create on GitHub for ${rqCount(waiting.length)}?`;
+  const a=$('#rqsend');a.hidden=!batch.length;a.textContent=batch.length<l.length?`Send first ${batch.length} of ${l.length}`:`Send ${rqCount(l.length)}`;
+  if(batch.length){a.href=rqLink(batch);a.dataset.ids=batch.map(r=>r.id).join()}
+  $('#rqadd').textContent=rqEdit?'Save change':'Add to list';$('#rqcancel').hidden=!rqEdit;
+  $('#rqadd').disabled=!rqt.value.trim();
+  const e=rqEdit&&l.find(r=>r.id===rqEdit),w=e?e.where:rqHere;$('#rqwhere').textContent=`Include where I was: ${w}`;$('#rqwhere').parentNode.hidden=!w}
+function rqOpen(){rqHere=rqPlace();rqEdit=null;rqt.value=store.get(RQDRAFT)||'';$('#rqc').checked=true;rqSay('');
+  if(running){clearInterval(tick);rqPause=performance.now()} // the quiz clock waits while you write
+  rqDraw();rq.showModal();rqt.focus()}
+function rqEndEdit(){rqEdit=null;rqt.value=store.get(RQDRAFT)||'';$('#rqc').checked=true}
+document.querySelectorAll('.rqb').forEach(b=>b.addEventListener('click',rqOpen));
+$('#rqx').addEventListener('click',()=>rq.close());
+rq.addEventListener('close',()=>{if(rqPause&&running){t0+=performance.now()-rqPause;clearInterval(tick);tick=setInterval(clock,250)}rqPause=0});
+rqt.addEventListener('input',()=>{if(!rqEdit)store.set(RQDRAFT,rqt.value);$('#rqadd').disabled=!rqt.value.trim()});
+rqt.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#rqadd').click()});
+$('#rqadd').addEventListener('click',()=>{const text=rqt.value.trim(),l=rqList(),inc=$('#rqc').checked;if(!text)return;
+  const old=rqEdit&&l.find(r=>r.id===rqEdit);
+  if(old){old.text=text;if(!inc)old.where=''}
+  else{const at=Date.now();l.push({id:at.toString(36)+Math.random().toString(36).slice(2,6),at,text,where:inc?rqHere:'',screen:`${touchUI.matches?'touch':'mouse'}, ${innerWidth}×${innerHeight}`})}
+  if(!rqSave(l))return;
+  if(!old)store.set(RQDRAFT,'');rqEndEdit();rqSay(old?'Changed.':'Added.');rqDraw()});
+$('#rqcancel').addEventListener('click',()=>{rqEndEdit();rqSay('');rqDraw()});
+$('#rql').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=rqList(),i=l.findIndex(r=>r.id===(b.dataset.rqe||b.dataset.rqd));if(i<0)return;
+  if(b.dataset.rqe){rqEdit=l[i].id;rqt.value=l[i].text;$('#rqc').checked=true;rqSay('');rqDraw();rqt.focus();return}
+  rqGone={i,r:l[i]};if(rqEdit===l[i].id)rqEndEdit();l.splice(i,1);if(rqSave(l))rqSay('Deleted.',true);rqDraw()});
+$('#rqundo').addEventListener('click',()=>{const l=rqList();l.splice(rqGone.i,0,rqGone.r);if(rqSave(l))rqSay('Put back.');rqDraw()});
+function rqAsk(ids,how){store.set(RQPEND,{ids,how});rqSay('');rqDraw();rq.scrollTop=0}
+$('#rqsend').addEventListener('click',e=>{const ids=e.currentTarget.dataset.ids.split(',');setTimeout(()=>rqAsk(ids,'github'),0)}); // after the link has opened
+$('#rqcopy').addEventListener('click',async()=>{const l=rqList();
+  try{await navigator.clipboard.writeText(`Atlas fix requests, ${today()}\n\n${rqBody(l)}`);rqAsk(l.map(r=>r.id),'copy')}catch(e){rqSay('Copying was blocked by the browser.')}});
+$('#rqyes').addEventListener('click',()=>{const p=store.get(RQPEND)||{ids:[]};if(p.ids.includes(rqEdit))rqEndEdit();if(rqSave(rqList().filter(r=>!p.ids.includes(r.id)))){store.set(RQPEND,null);rqSay('Cleared.')}rqDraw()});
+$('#rqno').addEventListener('click',()=>{store.set(RQPEND,null);rqDraw()});
+rqDraw();
+
 /* ---------- views + routing ---------- */
 function view(v){$('#app').hidden=v!=='app';$('#stats').hidden=v!=='stats';$('#pin').hidden=v!=='pin'}
 $('#statsBtn').addEventListener('click',()=>{location.hash='my-stats'});
 $('#pinBtn').addEventListener('click',()=>{location.hash='pin-drop'});
 $('#statsBack').addEventListener('click',()=>{location.hash=q.k});
 $('#pinBack').addEventListener('click',()=>{location.hash=q.k});
-let typed='';document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!msg.hidden&&!$('#msgx').hidden)closeMsg();else if(!$('#pmsg').hidden)$('#pmsgx').click()}if(e.target.matches('input'))return;typed=(typed+e.key).slice(-3).toLowerCase();if(typed==='pin')location.hash='pin-drop'});
+let typed='';document.addEventListener('keydown',e=>{if(rq.open)return;if(e.key==='Escape'){if(!msg.hidden&&!$('#msgx').hidden)closeMsg();else if(!$('#pmsg').hidden)$('#pmsgx').click()}if(e.target.matches('input'))return;typed=(typed+e.key).slice(-3).toLowerCase();if(typed==='pin')location.hash='pin-drop'});
 const err=e=>showMsg('Map failed to load',String(e&&e.message||e));
 function route(){
   const h=location.hash.slice(1);

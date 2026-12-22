@@ -39,6 +39,8 @@ Scoring follows the rules MapTap publishes in its [FAQ](https://maptap.gg/faq.ht
 
 Daily games saved under the old 5,000-point scoring are rescored from their distances. Old random games keep their old total and don't count towards the best score.
 
+**Fix requests** (pencil button, top right) is a list of things to fix, written while you play. Each request can note the quiz, mode and question you were on, and the quiz clock waits while you write. The list is saved in that browser only, so send it from the device you wrote it on. **Send** opens one GitHub issue with every request filled in, and you press Create there (you need to be signed in to GitHub). The requests stay in the list until you confirm they were posted. A very long list is sent in several batches. **Copy as text** copies the list instead, for pasting anywhere. Issues on this repository are public.
+
 ## Run it locally
 Open `docs/index.html` in Chrome. You don't need a server or an internet connection, because the maps, flags and libraries are bundled in `docs/`.
 
