@@ -4,9 +4,10 @@ Run:  python -I fetch_sources.py            (into ./sources next to this script)
       python -I fetch_sources.py <folder>   (somewhere else)
       add --force to re-download files that already exist
 
-Standard library only. About 1.2 GB on disk: the globe raster (326 MB zip, 700 MB unpacked) and the RESOLVE ecoregions zip are most of it.
+Standard library only. About 1.4 GB on disk: the globe raster (326 MB zip, 700 MB unpacked) and the RESOLVE ecoregions zip are most of it.
 Then rebuild:  uv run --no-project --with topojson --with shapely --with pyshp python -I -X utf8 build_data.py "<repo folder>"
 and the globe tiles:  uv run --no-project --with pillow python -I -X utf8 build_globe.py "<repo folder>"
+and its roads and cities:  uv run --no-project --with shapely --with numpy --with mapbox_earcut python -I -X utf8 build_network.py "<repo folder>"
 """
 import json, os, sys, tarfile, urllib.request, zipfile
 
@@ -25,6 +26,9 @@ FILES = {  # saved name -> url
     'ne_50m_geography_regions_polys.geojson': NE + 'ne_50m_geography_regions_polys.geojson',
     'ne_50m_geography_marine_polys.geojson': NE + 'ne_50m_geography_marine_polys.geojson',
     'ne_50m_land.geojson': NE + 'ne_50m_land.geojson',
+    **{n + '.geojson': NE + n + '.geojson' for n in (  # the Pin Drop globe's cities, roads and so on, read by build_network.py
+        'ne_10m_admin_0_boundary_lines_land', 'ne_10m_admin_1_states_provinces_lines', 'ne_10m_roads', 'ne_10m_railroads',
+        'ne_10m_urban_areas', 'ne_10m_populated_places_simple', 'ne_10m_airports', 'ne_10m_ports')},
 }
 FLAG_ICONS = 'https://registry.npmjs.org/flag-icons/-/flag-icons-7.6.0.tgz'
 GLOBE = 'https://naturalearth.s3.amazonaws.com/10m_raster/NE2_HR_LC_SR_W_DR.zip'

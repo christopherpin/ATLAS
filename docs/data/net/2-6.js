@@ -1,0 +1,1 @@
+(window.GEO=window.GEO||{})["net/2-6"]={"minor":"Gef8EuSrAsMBZ5EBD7kBEIcBTJEB2AIhkAE3hAEVZDliM3gA5gHKAYgC1AFesgNyyAEdrgE3iAFF+gKdA1S3AYMB+QGlAakBtQLhAVmDAVdH"};

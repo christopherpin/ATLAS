@@ -821,7 +821,7 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
 const PLACES=`Eiffel Tower|L|48.858|2.294;Statue of Liberty|L|40.689|-74.045;Colosseum|L|41.890|12.492;Taj Mahal|L|27.175|78.042;Great Pyramid of Giza|L|29.979|31.134;Machu Picchu|L|-13.163|-72.545;Christ the Redeemer|L|-22.952|-43.211;Sydney Opera House|L|-33.857|151.215;Petra|L|30.329|35.444;Angkor Wat|L|13.412|103.867;Chichén Itzá|L|20.684|-88.568;Stonehenge|L|51.179|-1.826;Big Ben|L|51.501|-0.125;Sagrada Família|L|41.404|2.174;Acropolis of Athens|L|37.972|23.726;Leaning Tower of Pisa|L|43.723|10.397;Burj Khalifa|L|25.197|55.274;Forbidden City|L|39.916|116.397;Great Wall at Badaling|L|40.359|116.020;Mount Fuji|N|35.361|138.727;St. Basil's Cathedral|L|55.752|37.623;Neuschwanstein Castle|L|47.558|10.750;Alhambra|L|37.176|-3.588;Golden Gate Bridge|L|37.820|-122.478;Mount Rushmore|L|43.879|-103.459;Hagia Sophia|L|41.009|28.980;Moai of Rapa Nui|L|-27.125|-109.277;Borobudur|L|-7.608|110.204;Shwedagon Pagoda|L|16.798|96.150;Potala Palace|L|29.658|91.117;Golden Temple, Amritsar|L|31.620|74.876;Sigiriya|L|7.957|80.760;Petronas Towers|L|3.158|101.712;Marina Bay Sands|L|1.284|103.861;Uluru|N|-25.344|131.036;Great Barrier Reef|N|-18.287|147.700;Milford Sound|N|-44.641|167.897;Victoria Falls|N|-17.925|25.858;Mount Kilimanjaro|N|-3.068|37.355;Table Mountain|N|-33.963|18.409;Serengeti|N|-2.333|34.833;Timbuktu|C|16.773|-3.007;Great Mosque of Djenné|L|13.905|-4.555;Lalibela rock churches|L|12.032|39.041;Abu Simbel|L|22.337|31.626;Iguazu Falls|N|-25.695|-54.437;Angel Falls|N|5.967|-62.536;Galápagos Islands|N|-0.777|-91.142;Perito Moreno Glacier|N|-50.496|-73.138;Salar de Uyuni|N|-20.134|-67.489;Niagara Falls|N|43.083|-79.074;Grand Canyon|N|36.107|-112.113;Old Faithful, Yellowstone|N|44.460|-110.828;CN Tower|L|43.643|-79.387;Teotihuacan|L|19.692|-98.844;Panama Canal|L|8.997|-79.591;Tikal|L|17.222|-89.623;Château Frontenac|L|46.812|-71.205;Space Needle|L|47.620|-122.349;Mont-Saint-Michel|L|48.636|-1.511;Matterhorn|N|45.976|7.658;Brandenburg Gate|L|52.516|13.378;Charles Bridge|L|50.086|14.411;Atomium|L|50.895|4.341;Little Mermaid statue|L|55.693|12.599;Blue Lagoon, Iceland|N|63.880|-22.449;Giant's Causeway|N|55.241|-6.512;Edinburgh Castle|L|55.949|-3.200;Cliffs of Moher|N|52.972|-9.426;Oia, Santorini|C|36.462|25.376;Dubrovnik|C|42.641|18.111;Meteora|L|39.714|21.631;Cappadocia|N|38.643|34.829;Lake Baikal|N|51.850|104.870;Mount Everest|N|27.988|86.925;Ha Long Bay|N|20.910|107.184;Bagan temples|L|21.172|94.860;Terracotta Army|L|34.385|109.279;Tokyo Skytree|L|35.710|139.811;Fushimi Inari Shrine|L|34.967|135.773;Gyeongbokgung Palace|L|37.580|126.977;Chocolate Hills|N|9.830|124.140;Kaaba, Mecca|L|21.422|39.826;Persepolis|L|29.935|52.891;Dead Sea|N|31.500|35.500;Pyramids of Meroë|L|16.938|33.749;Mount Etna|N|37.751|14.993;St. Mark's Square, Venice|L|45.434|12.339;Reykjavík|C|64.147|-21.940;Ushuaia|C|-54.801|-68.303;Honolulu|C|21.307|-157.858;Anchorage|C|61.218|-149.900;Ulaanbaatar|C|47.919|106.918;Nairobi|C|-1.292|36.822;Lagos|C|6.524|3.379;Kathmandu|C|27.717|85.324;Havana|C|23.113|-82.366;Buenos Aires|C|-34.604|-58.382;Lima|C|-12.046|-77.043;Marrakesh|C|31.629|-7.981;Stone Town, Zanzibar|C|-6.162|39.188;Bora Bora|N|-16.500|-151.741;Longyearbyen, Svalbard|C|78.223|15.627;Vladivostok|C|43.115|131.885;Tromsø|C|69.649|18.956;Perth|C|-31.950|115.860;Sky Tower, Auckland|L|-36.848|174.762;Darjeeling|C|27.041|88.266;Hollywood Sign|L|34.134|-118.322;Las Vegas Strip|L|36.114|-115.173;Hoover Dam|L|36.016|-114.737;Washington Monument|L|38.889|-77.035;Gateway Arch|L|38.625|-90.185`
  .split(';').map(s=>{const[n,t,la,lo]=s.split('|');return{name:n,kind:{L:'Landmark',C:'City',N:'Natural wonder'}[t],pt:[+lo,+la]}});
 const pcan=$('#pcan'),pfig=$('#pfig'),pctx=pcan.getContext('2d');
-let cells=null,pworld=null,prot=[-10,-25],pscale=0,pbase=0,PW=0,PH=0,dpr=1,praf=0;
+let cells=null,pworld=null,pcnames=[],prot=[-10,-25],pscale=0,pbase=0,PW=0,PH=0,dpr=1,praf=0;
 let pset=[],pr=0,pguess=null,plocked=false,pres=[],pmode='daily',pcities=null;
 async function pinData(){
   if(!globe.ok&&!cells){const g=await getJSON('landgrid');cells=[];const{cell,cols,rows,bits}=g,gap=cell*.06;
@@ -829,12 +829,15 @@ async function pinData(){
       cells.push([[x+gap,y-gap],[x+cell-gap,y-gap],[x+cell-gap,y-cell+gap],[x+gap,y-cell+gap],[x+cell/2,y-cell/2]])}}
   if(!pcities)pcities=await getJSON('pincities');
   if(!pworld)pworld=pinWorld(await getJSON('world'),await getJSON('countries'));
+  if(!pcnames.length)pcnames=(await getJSON('countries')).map(k=>{const w=pworld.find(f=>f.f.id===k.id),la=k.latlng[1]*Math.PI/180;return{name:k.name,lo:k.latlng[0]*Math.PI/180,sin:Math.sin(la),cos:Math.cos(la),r:w?Math.sqrt(d3.geoArea(w.f)):0}}).sort((a,b)=>b.r-a.r);
 }
 // The globe picture: WebGL draws map tiles (data/earth/<z>-<x>-<y>.js, cut by build_globe.py) onto a sphere, in the same
 // orthographic projection as pproj, so taps and pins line up. The GPU does the spinning; JS only picks tiles.
 // Level z is (2<<z) x (1<<z) tiles. Sharper tiles load for the part in view, and coarser ones show until they arrive.
+// Over the tiles go lines, built-up areas and symbols (data/net/, packed by build_network.py). Those are vectors that stay on the
+// GPU, so they are sharp at every zoom and a spin costs a few draw calls. NET says at which scale each kind appears.
 const globe=(()=>{
-  const TILE=675,GUT=8,TOP=4,SEG=32,KEEP=90,cv=$('#pgl'),gl=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false});
+  const TILE=675,GUT=8,TOP=4,SEG=32,KEEP=90,RAD=Math.PI/180,CELL=11.25,FINE=900,cv=$('#pgl'),gl=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false});
   if(!gl)return{ok:false,size(){},draw(){}};
   const VS=`#version 300 es
 precision highp float;in vec2 a;uniform vec4 t;uniform vec2 r;uniform vec2 k;out vec2 uv;out float dep;
@@ -843,27 +846,102 @@ float c=cos(r.y),s=sin(r.y);dep=p.x*c-p.z*s;uv=(a*${TILE}.+${GUT}.)/${TILE+2*GUT
   const FS=`#version 300 es
 precision highp float;in vec2 uv;in float dep;uniform sampler2D m;out vec4 o;
 void main(){if(dep<0.)discard;o=vec4(texture(m,uv).rgb*mix(.62,1.,smoothstep(0.,.55,dep)),1.);}`;
+  // shared by the overlay shaders: lon/lat in radians to screen px from the middle, plus depth (below 0 is the far side)
+  const PROJ=`#version 300 es
+precision highp float;uniform vec2 r;uniform float s;uniform vec2 v;out float dep;
+vec3 proj(vec2 q){float lo=q.x+r.x;vec3 p=vec3(cos(q.y)*cos(lo),cos(q.y)*sin(lo),sin(q.y));float c=cos(r.y),n=sin(r.y);return vec3(p.y*s,(p.z*c+p.x*n)*s,p.x*c-p.z*n);}
+`;
+  const FLAT=`#version 300 es
+precision highp float;in float dep;uniform vec4 col;out vec4 o;void main(){if(dep<0.)discard;o=vec4(col.rgb*col.a,col.a);}`;
+  // a line is one quad per segment, widened in screen px, with soft edges
+  const LVS=PROJ+`layout(location=0)in vec2 a;layout(location=1)in vec4 g;uniform float w;out float d;
+void main(){vec3 A=proj(g.xy),B=proj(g.zw);if(A.z<0.&&B.z<0.){gl_Position=vec4(2.,2.,2.,1.);return;}
+vec2 t=B.xy-A.xy;float l=length(t);t=l>1e-4?t/l:vec2(1.,0.);float h=w*.5+1.;vec3 P=a.x<.5?A:B;dep=P.z;d=a.y*h;
+gl_Position=vec4((P.xy+t*(a.x<.5?-1.:1.)*w*.3+vec2(-t.y,t.x)*a.y*h)*2./v,0.,1.);}`;
+  const LFS=`#version 300 es
+precision highp float;in float dep,d;uniform float w;uniform vec4 col;out vec4 o;
+void main(){if(dep<0.)discard;float a=col.a*clamp(w*.5+.5-abs(d),0.,1.);o=vec4(col.rgb*a,a);}`;
+  const UVS=PROJ+`layout(location=0)in vec2 a;void main(){vec3 p=proj(a);dep=p.z;gl_Position=vec4(p.xy*2./v,0.,1.);}`;
+  const SVS=PROJ+`layout(location=0)in vec4 a;layout(location=1)in float m;uniform float px;out float al;flat out float kind;
+void main(){vec3 p=proj(a.xy);dep=p.z;al=smoothstep(m*.95,m*1.15,s)*smoothstep(0.,.15,p.z);kind=a.w;gl_PointSize=a.z*px*(.8+.2*smoothstep(300.,2500.,s));gl_Position=al<=0.?vec4(2.,2.,2.,1.):vec4(p.xy*2./v,0.,1.);}`;
+  const SFS=`#version 300 es
+precision highp float;in float dep,al;flat in float kind;uniform sampler2D m;out vec4 o;void main(){o=texture(m,vec2((gl_PointCoord.x+kind)/4.,gl_PointCoord.y))*al;}`;
+  // [layer, colour, scale (px per radian) where it starts to show, width there, width at full zoom]
+  const NET=[['state',[.42,.25,.42,.5],900,.8,1.2],['rail',[.2,.23,.3,.7],2000,.6,1.2],['minor',[.6,.42,.28,.6],2700,.5,1],['road',[.68,.4,.2,.75],1300,.5,1.5],
+    ['highway',[.55,.27,.1,.85],420,.8,3.6],['highway',[1,.76,.36,1],650,.4,2.2],['border',[.36,.1,.3,.9],0,.8,1.9]];
+  let PT,PL,PU,PS,quad,tileVao,symVao,symN=0,icons,net=new Map(),netList=null,places=null;
   let U,idxN,aniso,maxAniso,tiles=new Map(),busy=new Set(),failed=new Map(),ready=[],frame=0,gdpr=1,epoch=0;
+  function prog(vs,fs,...us){const pr=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)}
+    gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)&&!gl.isContextLost())console.error('globe shader',gl.getProgramInfoLog(pr));
+    const o={pr};for(const u of['r','s','v',...us])o[u]=gl.getUniformLocation(pr,u);return o}
+  // map symbols, drawn once into a strip of four: city dot, capital star, airport, port
+  function drawIcons(){const S=64,k=document.createElement('canvas');k.width=S*4;k.height=S;const c=k.getContext('2d');c.lineJoin='round';
+    const disc=(i,fill,ring,R)=>{c.beginPath();c.arc(i*S+S/2,S/2,R,0,7);c.fillStyle=fill;c.fill();c.lineWidth=7;c.strokeStyle=ring;c.stroke()};
+    disc(0,'#fff','#2a1c1c',19);disc(1,'#fff','#8c1c2c',25);disc(2,'#2f5fa8','#fff',27);disc(3,'#0f6f78','#fff',27);
+    c.fillStyle='#8c1c2c';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?7:18;c.lineTo(S*1.5+q*Math.cos(a),S/2+q*Math.sin(a))}c.fill();
+    c.save();c.translate(S*2.5,S/2);c.fillStyle='#fff';c.fill(new Path2D('M0-19 3-14V-5L18 5V9L3 4V12L8 16V19L0 17-8 19V16L-3 12V4L-18 9V5L-3-5V-14Z'));c.restore();
+    c.save();c.translate(S*3.5,S/2);c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='round';c.stroke(new Path2D('M0-9V17M-8-4H8M-15 5C-13 14-6 17 0 17 6 17 13 14 15 5'));c.beginPath();c.arc(0,-14,4.5,0,7);c.stroke();c.restore();
+    icons=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,icons);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,k);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+  const buffer=(arr,type=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(type,b);gl.bufferData(type,arr,gl.STATIC_DRAW);return b};
   function init(){
+    PL=prog(LVS,LFS,'w','col');PU=prog(UVS,FLAT,'col');PS=prog(SVS,SFS,'px');
+    gl.bindVertexArray(null);quad=buffer(new Float32Array([0,-1,0,1,1,-1,1,1]));drawIcons();if(places)symbols();
     const pr=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(pr,h)}
-    gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);gl.useProgram(pr);U=n=>gl.getUniformLocation(pr,n);U={t:U('t'),r:U('r'),k:U('k')};
+    gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);PT=pr;tileVao=gl.createVertexArray();gl.bindVertexArray(tileVao);U=n=>gl.getUniformLocation(pr,n);U={t:U('t'),r:U('r'),k:U('k')};
     const v=[],ix=[],n=SEG+1;for(let y=0;y<n;y++)for(let x=0;x<n;x++)v.push(x/SEG,y/SEG);
     for(let y=0;y<SEG;y++)for(let x=0;x<SEG;x++){const i=y*n+x;ix.push(i,i+1,i+n,i+1,i+n+1,i+n)}
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);idxN=ix.length;
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);idxN=ix.length;gl.bindVertexArray(null);
     aniso=gl.getExtension('EXT_texture_filter_anisotropic');maxAniso=aniso?Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
   }
   init();
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();epoch++;tiles.clear();ready=[]});
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();epoch++;tiles.clear();net.clear();ready=[]});
   cv.addEventListener('webglcontextrestored',()=>{init();predraw()});
-  function load(key){
-    busy.add(key);const s=document.createElement('script'),id='earth/'+key,at=epoch;s.src=`data/${id}.js`;
+  const bytes=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+  // fetch data/<id>.js, let prep() decode it, then queue [key, put, decoded] for draw() to send to the GPU
+  function load(key,id,prep,put){
+    busy.add(key);const s=document.createElement('script'),at=epoch;s.src=`data/${id}.js`;
     const bad=()=>{s.remove();busy.delete(key);failed.set(key,Date.now())};s.onerror=bad;
-    s.onload=async()=>{try{s.remove();const b=atob(GEO[id].split(',')[1]);delete GEO[id];const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-      const bmp=await createImageBitmap(new Blob([u],{type:'image/webp'}));busy.delete(key);if(at===epoch)ready.push([key,bmp]);predraw()}catch(e){bad()}};
+    s.onload=async()=>{try{s.remove();const d=GEO[id];delete GEO[id];const out=await prep(d);busy.delete(key);if(at===epoch)ready.push([key,put,out]);predraw()}catch(e){bad()}};
     document.head.append(s)}
-  function upload([key,bmp]){
+  const loadTile=key=>load(key,'earth/'+key,d=>createImageBitmap(new Blob([bytes(d.split(',')[1])],{type:'image/webp'})),putTile);
+  const loadNet=key=>load(key,'net/'+key.slice(1),decodeNet,putNet);
+  // varints to line segments (lon, lat, lon, lat) and triangles, in radians: see build_network.py
+  function decodeNet(d){
+    if(Array.isArray(d))return d;if(d.cells)netList=new Set(d.cells);
+    const out={},Q=.001*RAD;for(const k in d){if(k==='cells')continue;const u=bytes(d[k]);let i=0,x=0,y=0;
+      const n=()=>{let v=0,m=1,b;do{b=u[i++];v+=(b&127)*m;m*=128}while(b>127);return v},z=()=>{const v=n();return v&1?-(v+1)/2:v/2};
+      if(k==='urban'){const p=[],ix=[];while(i<u.length){const c=n(),t=n(),at=p.length/2;for(let j=0;j<c;j++){x+=z();y+=z();p.push(x*Q,y*Q)}for(let j=0;j<t*3;j++)ix.push(at+n())}out[k]=[new Float32Array(p),new Uint32Array(ix)]}
+      else{const p=[];while(i<u.length){const c=n();for(let j=0;j<c;j++){const a=x,b=y;x+=z();y+=z();if(j)p.push(a*Q,b*Q,x*Q,y*Q)}}out[k]=new Float32Array(p)}}
+    return out}
+  function putNet(key,d){
+    if(key==='nplaces'){places=d.map(([name,lo,la,kind,size,min])=>({name,kind,size,min,lo:lo*RAD,sin:Math.sin(la*RAD),cos:Math.cos(la*RAD)}));symbols();net.set(key,{});return}
+    const o={};for(const k in d){const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+      if(k==='urban'){buffer(d[k][0]);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);buffer(d[k][1],gl.ELEMENT_ARRAY_BUFFER);o[k]=[vao,d[k][1].length]}
+      else{gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+        buffer(d[k]);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(1,1);o[k]=[vao,d[k].length/4]}}
+    gl.bindVertexArray(null);net.set(key,o)}
+  function symbols(){
+    // least important first, so big cities sit on top
+    const K={city:0,capital:1,airport:2,port:3},v=[];for(const p of places.slice().reverse())v.push(p.lo,Math.asin(p.sin),p.kind==='capital'?17:p.kind==='city'?5+2.6*p.size:14,K[p.kind],p.min);
+    symN=v.length/5;symVao=gl.createVertexArray();gl.bindVertexArray(symVao);buffer(new Float32Array(v));
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,16);gl.bindVertexArray(null)}
+  function drawNet(cells){
+    const S=pscale,use=p=>{gl.useProgram(p.pr);gl.uniform2f(p.r,prot[0]*RAD,prot[1]*RAD);gl.uniform1f(p.s,S);gl.uniform2f(p.v,PW,PH)};
+    const near=S>=FINE?cells.filter(k=>netList&&netList.has(k.slice(1))):[],got=near.map(k=>net.get(k)).filter(Boolean);
+    // the coarse world stands in until every detailed piece in view has arrived
+    const from=got.length<near.length||S<FINE||!netList?[net.get('nworld')].filter(Boolean):got;
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    if(S>FINE){use(PU);gl.uniform4f(PU.col,.72,.36,.36,.55*Math.min(1,(S-FINE)/300));for(const n of got)if(n.urban){gl.bindVertexArray(n.urban[0]);gl.drawElements(gl.TRIANGLES,n.urban[1],gl.UNSIGNED_INT,0)}}
+    use(PL);const px=gdpr>1?1:1.15;
+    for(const[k,c,min,w0,w1]of NET){if(S<=min)continue;const t=Math.max(0,Math.min(1,Math.log(S/Math.max(min,150))/Math.log(4000/Math.max(min,150))));
+      gl.uniform1f(PL.w,(w0+(w1-w0)*t)*px);gl.uniform4f(PL.col,c[0],c[1],c[2],c[3]*(min?Math.min(1,(S-min)/(min*.35)):1));
+      for(const n of k==='border'||k==='highway'?from:got)if(n[k]){gl.bindVertexArray(n[k][0]);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n[k][1])}}
+    if(symN){use(PS);gl.uniform1f(PS.px,gdpr);gl.bindTexture(gl.TEXTURE_2D,icons);gl.bindVertexArray(symVao);gl.drawArrays(gl.POINTS,0,symN)}
+    gl.bindVertexArray(null);gl.disable(gl.BLEND)}
+  function putTile(key,bmp){
     const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,bmp);bmp.close();gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     if(maxAniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,maxAniso);
@@ -873,24 +951,28 @@ void main(){if(dep<0.)discard;o=vec4(texture(m,uv).rgb*mix(.62,1.,smoothstep(0.,
     draw(){
       if(gl.isContextLost())return;frame++;
       // one upload per frame, so new tiles never make a spin stutter
-      if(ready.length){upload(ready.shift());if(ready.length)predraw()}
-      const z=Math.max(0,Math.min(TOP,Math.ceil(Math.log2(2*Math.PI*pscale*gdpr/(2*TILE))-.25))),want=new Map(),inv=pproj().invert,step=Math.min(40,PW/8);
+      if(ready.length){const[key,put,d]=ready.shift();put(key,d);if(ready.length)predraw()}
+      const z=Math.max(0,Math.min(TOP,Math.ceil(Math.log2(2*Math.PI*pscale*gdpr/(2*TILE))-.25))),want=new Map(),cells=new Map(),inv=pproj().invert,step=Math.min(40,PW/8);
       for(let y=step/2;y<PH+step/2;y+=step)for(let x=step/2;x<PW+step/2;x+=step){
         const X=Math.min(x,PW),Y=Math.min(y,PH),d=Math.hypot(X-PW/2,Y-PH/2);if(d>pscale*.995)continue;
         const[lo,la]=inv([X,Y]),n=1<<z,tx=Math.min(2*n-1,Math.max(0,Math.floor((lo+180)/180*n))),ty=Math.min(n-1,Math.max(0,Math.floor((90-la)/180*n))),k=ty*2*n+tx;
-        if(!want.has(k)||want.get(k)[2]>d)want.set(k,[tx,ty,d])}
+        if(!want.has(k)||want.get(k)[2]>d)want.set(k,[tx,ty,d]);
+        const ck=`n${Math.min(360/CELL-1,Math.max(0,Math.floor((lo+180)/CELL)))}-${Math.min(180/CELL-1,Math.max(0,Math.floor((90-la)/CELL)))}`;if(!(cells.get(ck)<d))cells.set(ck,d)}
       const show=new Set(['0-0-0','0-1-0']),need=['0-0-0','0-1-0'],fine=[];
       for(const[tx,ty]of[...want.values()].sort((a,b)=>a[2]-b[2]))for(let q=z;q>0;q--){
         const key=`${q}-${tx>>z-q}-${ty>>z-q}`;if(tiles.has(key))show.add(key);
         if(q===z)fine.push(key);else if(q===z-2)need.push(key)}
       const now=Date.now(),waiting=new Set(ready.map(r=>r[0]));
-      for(const key of new Set(need.concat(fine))){if(busy.size>=6)break;if(!tiles.has(key)&&!busy.has(key)&&!waiting.has(key)&&!(now-failed.get(key)<15000))load(key)}
+      const cellKeys=[...cells].sort((a,b)=>a[1]-b[1]).map(c=>c[0]);need.push('nworld','nplaces');if(pscale>=FINE&&netList)need.push(...cellKeys.filter(k=>netList.has(k.slice(1))));
+      for(const key of new Set(need.concat(fine))){if(busy.size>=6)break;if(!tiles.has(key)&&!net.has(key)&&!busy.has(key)&&!waiting.has(key)&&!(now-failed.get(key)<15000))(key[0]==='n'?loadNet:loadTile)(key)}
       gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-      const rad=Math.PI/180;gl.uniform2f(U.r,prot[0]*rad,prot[1]*rad);gl.uniform2f(U.k,2*pscale/PW,2*pscale/PH);
+      gl.useProgram(PT);gl.bindVertexArray(tileVao);gl.uniform2f(U.r,prot[0]*RAD,prot[1]*RAD);gl.uniform2f(U.k,2*pscale/PW,2*pscale/PH);
       for(const key of[...show].sort()){const t=tiles.get(key);if(!t)continue;t.used=frame;const[q,x,y]=key.split('-').map(Number),d=Math.PI/(1<<q);
         gl.bindTexture(gl.TEXTURE_2D,t.tx);gl.uniform4f(U.t,x*d-Math.PI,Math.PI/2-y*d,d,d);gl.drawElements(gl.TRIANGLES,idxN,gl.UNSIGNED_SHORT,0)}
+      gl.bindVertexArray(null);drawNet(cellKeys);
       if(tiles.size>KEEP)for(const[key,t]of[...tiles].sort((a,b)=>a[1].used-b[1].used).slice(0,tiles.size-KEEP))if(t.used!==frame&&key[0]!=='0'){gl.deleteTexture(t.tx);tiles.delete(key)}
-    }}
+    },
+    places:()=>places}
 })();
 const pproj=()=>d3.geoOrthographic().rotate(prot).scale(pscale).translate([PW/2,PH/2]);
 function psize(){PW=pfig.clientWidth;PH=pfig.clientHeight;if(!PW)return;dpr=window.devicePixelRatio||1;
@@ -908,8 +990,22 @@ function pdraw(){praf=0;if(!(globe.ok||cells)||!PW)return;const c=pctx,proj=ppro
   c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R,0,2*Math.PI);c.stroke();
   const p=pset[pr],showTruth=plocked&&p;
   if(showTruth&&pguess){c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();path({type:'LineString',coordinates:[pguess,p.pt]});c.stroke();c.setLineDash([])}
+  if(globe.ok&&plocked)plabels(c,p);
   const dot=(ll,fill,r)=>{if(d3.geoDistance(ll,ctr)>Math.PI/2)return;const[x,y]=proj(ll);c.fillStyle=fill;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();c.stroke()};
   if(pguess)dot(pguess,'#e4553f',7);if(showTruth)dot(p.pt,'#f3b33d',8);
+}
+// names show only once a guess is locked in, because during a round they would give the answer away
+function plabels(c,target){
+  const S=pscale,RAD=Math.PI/180,l0=prot[0]*RAD,cp=Math.cos(prot[1]*RAD),sp=Math.sin(prot[1]*RAD),used=[];let n=0;
+  const put=(txt,lo,sin,cos,size,col,off,it)=>{
+    const l=lo+l0,x3=cos*Math.cos(l);if(x3*cp-sin*sp<.25)return;const x=PW/2+S*cos*Math.sin(l),y=PH/2-S*(sin*cp+x3*sp);if(x<-20||x>PW+20||y<0||y>PH)return;
+    c.font=`${it?'italic ':''}600 ${size}px "Source Sans 3",sans-serif`;const w=c.measureText(txt).width,X=off?(x+off+w>PW-4?x-off-w:x+off):x-w/2;
+    const b=[X-3,y-size*.6-2,X+w+3,y+size*.6+2];if(X<0||X+w>PW||used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))return;
+    used.push(b);n++;c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.88)';c.strokeText(txt,X,y);c.fillStyle=col;c.fillText(txt,X,y)};
+  c.textBaseline='middle';c.lineJoin='round';
+  if(target)put(target.name,target.pt[0]*RAD,Math.sin(target.pt[1]*RAD),Math.cos(target.pt[1]*RAD),16,'#7a3d00',13);
+  for(const k of pcnames){if(n>45)break;if(k.r*S>k.name.length*5+12&&k.r*S<PW*1.6)put(k.name.toUpperCase(),k.lo,k.sin,k.cos,12,'#5a1a4c',0)}
+  for(const p of globe.places()||[]){if(p.min>S||n>45)break;put(p.name,p.lo,p.sin,p.cos,p.kind==='city'?11+p.size*.7:p.kind==='capital'?14:12,p.kind==='airport'?'#1f4785':p.kind==='port'?'#0b5058':'#1c1414',p.kind==='city'?5+p.size:9,p.kind==='airport'||p.kind==='port')}
 }
 const predraw=()=>{if(!praf)praf=requestAnimationFrame(pdraw)};
 // one finger or the mouse spins, two fingers pinch, a still tap drops the pin

@@ -28,7 +28,7 @@ The old borders are put together from today's provinces. Maps from 1900 on follo
 
 **Marathon** (gold button next to the section names) plays every quiz in a section back to back. Each quiz starts automatically. "Finish + next quiz" ends the current one and moves on, and at the end you get the section total, which is saved to My stats.
 
-**Pin Drop** (compass button, or type `pin` anywhere) is the hidden level. It's a relief-map globe you drag to spin, pinch or scroll to zoom, and tap to drop a pin. Sharper map tiles load as you zoom in.
+**Pin Drop** (compass button, or type `pin` anywhere) is the hidden level. It's a relief-map globe you drag to spin, pinch or scroll to zoom, and tap to drop a pin. Sharper map tiles load as you zoom in, and so do more roads, railways, built-up areas, cities, airports and ports. Nothing is named until you lock in a guess, because the names would give the answer away.
 - **Daily five:** the same five landmarks, cities and natural wonders for everyone on a given day.
 - **Random cities:** five cities from different countries, chosen from 806 (major cities plus all capitals). You can filter by capitals only or by continent.
 
@@ -46,7 +46,7 @@ Open `docs/index.html` in Chrome. You don't need a server or an internet connect
 Live at https://christopherpin.github.io/ATLAS/. Pages serves `main` from the repo root, and the root `index.html` redirects to the app in `docs/`. (Setting Pages to `main` / `/docs` also works and skips the redirect.)
 
 ## Rebuild the data
-The raw downloads live in `sources/`, which git ignores (about 1.2 GB, and one file is over GitHub's 100 MB limit). On a fresh clone, fetch them first with Python's standard library alone:
+The raw downloads live in `sources/`, which git ignores (about 1.4 GB, and one file is over GitHub's 100 MB limit). On a fresh clone, fetch them first with Python's standard library alone:
 
     python -I fetch_sources.py
 
@@ -58,6 +58,10 @@ The globe tiles in `docs/data/earth/` have their own script:
 
     uv run --no-project --with pillow python -I -X utf8 build_globe.py "<this folder>"
 
+So do the borders, roads, railways, cities, airports and ports drawn over them (`docs/data/net/`):
+
+    uv run --no-project --with shapely --with numpy --with mapbox_earcut python -I -X utf8 build_network.py "<this folder>"
+
 The Historical section has its own script and event list (`history_events.txt`):
 
     uv run --no-project --with topojson --with shapely python -I -X utf8 build_history.py "<this folder>"
@@ -65,6 +69,7 @@ The Historical section has its own script and event list (`history_events.txt`):
 ## Sources
 - Natural Earth (public domain): countries, admin-1 for India, Canada, Mexico, Brazil, Australia, Germany and Japan, populated places, rivers, lakes, mountain ranges, deserts, seas, and the provinces that the Historical maps are assembled from
 - Natural Earth II raster with shaded relief, water and drainages, 1:10m (public domain): the Pin Drop globe
+- Natural Earth 1:10m vectors (public domain): the globe's borders, roads, railways, built-up areas, cities, airports and ports
 - world-atlas / us-atlas (Natural Earth / US Census)
 - geoBoundaries (CC BY): Russia 2017, China 2019
 - RESOLVE Ecoregions 2017 (CC BY 4.0): biomes, dissolved and simplified
